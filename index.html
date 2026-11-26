@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f7a3e">
+<title>Tanulás</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#14211a;--mut:#4d6352;--soft:#f0f6f1;--line:#d3e2d6;--band:#2f7a3e;--btn:#2f7a3e;--ok:#1d8f45;--bad:#c92a62;--yel:#ffe14d}
+@supports (color:light-dark(#000,#fff)){
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1711);--ink:light-dark(#14211a,#e8f1ea);--mut:light-dark(#4d6352,#9fb5a4);--soft:light-dark(#f0f6f1,#15231a);--line:light-dark(#d3e2d6,#2a3d2e);--band:light-dark(#2f7a3e,#163a1f);--btn:light-dark(#2f7a3e,#3f9a51);--ok:light-dark(#1d8f45,#4cc777);--bad:light-dark(#c92a62,#ff7aa6)}
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin:0}
+.band{background:var(--band);color:#fff;padding:22px max(4vw,16px) 20px}
+.band div,main{max-width:720px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,40px)}
+.hi{font-weight:700;opacity:.9;margin-top:4px}
+main{padding:22px max(4vw,16px) 48px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:20px}
+h2{font-size:24px;margin-bottom:6px}
+.note{color:var(--mut);font-size:15px;margin:0 0 12px}
+input{width:100%;font:700 22px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.b{border:0;border-radius:12px;font:800 17px Nunito,sans-serif;min-height:50px;padding:0 22px;cursor:pointer;background:var(--btn);color:#fff;margin-top:12px}
+.subj{margin:26px 0 10px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.list{display:grid;gap:12px}
+a.item{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-height:76px}
+a.item:hover{border-color:var(--btn)}
+.emo{font-size:34px;width:54px;height:54px;flex:0 0 auto;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.item h3{font-size:21px}
+.item p{margin:2px 0 6px;color:var(--mut);font-size:15px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.prog{font-size:13px;font-weight:800;color:var(--mut);margin-top:3px}
+.go{margin-left:auto;font-size:24px;color:var(--mut)}
+.small{background:none;border:0;color:var(--mut);font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:40px;padding:0;margin-top:22px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band"><div><h1>Tanulás</h1><div class="hi" id="hi"></div></div></header>
+<main>
+  <section class="card" id="vName" hidden>
+    <h2>Szia! Hogy hívnak?</h2>
+    <p class="note">Csak egyszer kell beírnod, ez a böngésző megjegyzi.</p>
+    <input id="inName" maxlength="24" autocapitalize="words" enterkeyhint="go" aria-label="Neved">
+    <p class="note" id="nameHint" hidden style="color:var(--bad);margin-top:8px">Először írd be a neved.</p>
+    <button class="b" id="bSave" type="button">Kezdjük!</button>
+  </section>
+  <section id="vList" hidden>
+    <div id="list"></div>
+    <button class="small" id="bName" type="button">Nem te vagy az? Név módosítása</button>
+  </section>
+</main>
+<script>
+/* Új anyag: egy sor ide, a mappa pedig a tárgy almappájába. */
+const ITEMS=[
+  {subj:"Angol",emo:"🔤",title:"Rendhagyó igék",desc:"75 ige, 4 csomag",href:"angol/rendhagyo-igek/",
+   prog:()=>{const s=read("rendhagyo-igek-v2");if(!s||!Array.isArray(s.W))return null;return [s.W.filter(w=>w&&w.m).length,s.W.length,"ige megy"]}},
+  {subj:"Töri",emo:"🏺",title:"Ancient Times",desc:"Mezopotámia és az ókori Egyiptom",href:"tori/ancient-times/",
+   prog:()=>done("ancientPath",21)},
+  {subj:"CC – célnyelvi civilizáció",emo:"🇬🇧",title:"Britain",desc:"Népek, híres helyek, angol nyelvű országok",href:"cc/britain/",
+   prog:()=>done("britainPath",17)}
+];
+const KEY="learnings-name";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function read(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function done(k,total){const s=read(k);if(!s||!s.done)return null;return [Math.min(total,Object.values(s.done).filter(Boolean).length),total,"feladat kész"]}
+function getName(){try{return (localStorage.getItem(KEY)||"").trim()}catch(e){return ""}}
+function setName(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+
+function render(){
+  const name=getName();
+  $("vName").hidden=!!name;$("vList").hidden=!name;
+  $("hi").textContent=name?`Szia, ${name}! Mit tanulunk ma?`:"";
+  if(!name){$("inName").value="";setTimeout(()=>$("inName").focus(),0);return}
+  let h="",last="";
+  for(const it of ITEMS){
+    if(it.subj!==last){if(last)h+="</div>";h+=`<h2 class="subj">${esc(it.subj)}</h2><div class="list">`;last=it.subj}
+    let p=null;try{p=it.prog()}catch(e){}
+    const bar=p&&p[1]?`<div class="bar"><i style="width:${Math.round(p[0]/p[1]*100)}%"></i></div><div class="prog">${p[0]} / ${p[1]} ${p[2]}</div>`:"";
+    h+=`<a class="item" href="${it.href}"><span class="emo" aria-hidden="true">${it.emo}</span><span style="flex:1"><h3>${esc(it.title)}</h3><p>${esc(it.desc)}</p>${bar}</span><span class="go" aria-hidden="true">›</span></a>`;
+  }
+  $("list").innerHTML=h+(last?"</div>":"");
+}
+function save(){const v=$("inName").value.trim();if(!v){$("nameHint").hidden=false;$("inName").focus();return}$("nameHint").hidden=true;setName(v);render()}
+$("bSave").addEventListener("click",save);
+$("inName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save()}});
+$("bName").addEventListener("click",()=>{setName("");render()});
+window.addEventListener("pageshow",render);
+render();
+</script>
+</body>
+</html>
