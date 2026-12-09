@@ -5,6 +5,7 @@ Gyakorló oldalak böngészőben, belépés nélkül. A kezdőoldal a gyökér `
 | Tárgy | Mappa |
 |---|---|
 | Angol | `angol/rendhagyo-igek/` |
+| Irodalom | `irodalom/mesek/` |
 | Töri | `tori/ancient-times/` |
 | CC (célnyelvi civilizáció) | `cc/britain/` |
 

@@ -63,6 +63,8 @@ a.item:hover{border-color:var(--btn)}
 const ITEMS=[
   {subj:"Angol",emo:"🔤",title:"Rendhagyó igék",desc:"75 ige, 4 csomag",href:"angol/rendhagyo-igek/",
    prog:()=>{const s=read("rendhagyo-igek-v2");if(!s||!Array.isArray(s.W))return null;return [s.W.filter(w=>w&&w.m).length,s.W.length,"ige megy"]}},
+  {subj:"Irodalom",emo:"🍎",title:"Mesés tanösvény",desc:"Népmese, műmese, mesetípusok, Fehérlófia",href:"irodalom/mesek/",
+   prog:()=>{const s=read("meseTanosveny1");if(!s||!s.st)return null;return [Object.values(s.st).filter(x=>x&&x.stars>0).length,8,"aranyalma"]}},
   {subj:"Töri",emo:"🏺",title:"Ancient Times",desc:"Mezopotámia és az ókori Egyiptom",href:"tori/ancient-times/",
    prog:()=>done("ancientPath",21)},
   {subj:"CC – célnyelvi civilizáció",emo:"🇬🇧",title:"Britain",desc:"Népek, híres helyek, angol nyelvű országok",href:"cc/britain/",

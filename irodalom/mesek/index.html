@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesés tanösvény</title>
+<meta name="claude:search" content="Interaktív, telefonra szabott tanulóapp 5. osztályos magyar irodalomhoz a mesékről: népmese és műmese, mesetípusok, a tündérmese szerepkörei és meseformulái, valamint az olvasott mesék, köztük Fehérlófia. Hét állomásos tanösvény egy égigérő fán, ahol minden teljesített állomás egy aranyalmát gyújt ki. Tanulókártyák letakarható kulcsszavakkal, válogató, párosító és sorrendező játékok, ismétlő kvíz a hibás kérdések visszahozásával.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* VOICE: vidám, de rendezett mesekönyv egy 10 évesnek; rövid mondatok, nagy gombok
+   IDEA: az égigérő fa – minden állomás egy ág, a teljesített ágon kigyúl az aranyalma
+   PICTURE: rajzolt égigérő fa felhőkkel, 8 almával (7 állomás + nagy próba a csúcson)
+   COLOUR and TYPE: erdőzöld alap, almapiros és aranysárga kiemelés; Fredoka címek, Nunito szöveg
+   LAYOUT: telefonon fa felül, alatta az állomások; szélesen a fa balra ragad, állomások jobbra */
+:root{--bg:#f2f6ee;--card:#fff;--ink:#1b2a20;--mute:#5a6b5f;--g:#2c6a43;--g2:#dceadf;--red:#c63f2b;--gold:#e3a51c;--line:#d3ddd2;--ok:#2c8a4e;--bad:#c63f2b;--okbg:#def3e4;--badbg:#fbe3de}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1812;--card:#16251c;--ink:#e5eee7;--mute:#9cb0a2;--g:#7cc796;--g2:#1e3829;--red:#ef7a62;--gold:#f0c04c;--line:#2a3f31;--ok:#7cd69a;--bad:#ff8b74;--okbg:#173a25;--badbg:#3f1f19}}
+:root[data-theme=dark]{--bg:#0e1812;--card:#16251c;--ink:#e5eee7;--mute:#9cb0a2;--g:#7cc796;--g2:#1e3829;--red:#ef7a62;--gold:#f0c04c;--line:#2a3f31;--ok:#7cd69a;--bad:#ff8b74;--okbg:#173a25;--badbg:#3f1f19}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.home{display:grid;gap:20px}
+@media(min-width:820px){.home{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.treebox{position:sticky;top:16px}}
+.treebox{background:var(--g);color:#fff;border-radius:24px;padding:20px 18px 10px;overflow:hidden}
+:root[data-theme=dark] .treebox{color:#0e1812}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .treebox{color:#0e1812}}
+.treebox h1{font-size:clamp(30px,6vw,44px)}
+.treebox p{margin:6px 0 0;opacity:.92}
+.tree{display:block;width:100%;max-width:420px;margin:6px auto 0;height:auto}
+.count{display:flex;align-items:center;gap:10px;margin-top:4px;font-weight:800}
+.bar{flex:1;height:10px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .5s}
+.list{display:grid;gap:12px}
+.st{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;min-height:72px}
+.st:hover{border-color:var(--g)}
+.num{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 22px Fredoka,sans-serif;background:var(--g2);color:var(--g)}
+.st.done .num{background:var(--gold);color:#3a2700}
+.st b{display:block;font-size:18px;line-height:1.2}
+.st small{color:var(--mute);font-size:14px}
+.stars{font-size:18px;letter-spacing:1px;color:var(--gold);white-space:nowrap}
+.stars .off{color:var(--line)}
+.st.final{border-color:var(--gold)}
+.miss{background:var(--badbg);border-color:transparent}
+.miss .num{background:var(--bad);color:#fff}
+.hello{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mute);font-size:15px}
+.link{text-decoration:underline;color:var(--g);font-weight:700;padding:8px 4px}
+</style>
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-size:22px;font-weight:800;flex:none}
+.top h2{font-size:clamp(22px,5vw,30px)}
+.tabs{display:flex;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:5px;margin-bottom:16px}
+.tabs button{flex:1;padding:10px 6px;border-radius:12px;font-weight:800;min-height:44px}
+.tabs button.on{background:var(--g);color:var(--bg)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.card h3{font-size:20px;margin-bottom:6px;color:var(--g)}
+.card p{margin:6px 0}
+.card ul{margin:6px 0;padding-left:20px}
+.card li{margin:3px 0}
+.card b{color:var(--red);transition:background .2s}
+.hide .card b{background:var(--red);color:transparent;border-radius:6px;cursor:pointer;padding:0 3px}
+.hide .card b.shown{background:transparent;color:var(--red)}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tool span{color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:14px;background:var(--g);color:var(--bg);font-weight:800}
+.btn.alt{background:var(--card);color:var(--g);border:2px solid var(--g)}
+.btn.big{width:100%;font-size:19px;min-height:56px}
+.glist{display:grid;gap:10px}
+.gbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;min-height:60px}
+.gbtn small{display:block;color:var(--mute);font-size:14px}
+.tick{color:var(--ok);font-weight:800;white-space:nowrap}
+</style>
+<style>
+.play{max-width:640px;margin:0 auto}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);font-weight:700;margin-bottom:12px}
+.prog .bar{background:var(--g2)}
+.prog .bar i{background:var(--g)}
+.q{font:600 clamp(21px,5vw,26px)/1.25 Fredoka,sans-serif;margin:6px 0 16px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:54px;font-weight:700;transition:transform .1s}
+.opt:active{transform:scale(.98)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;padding:14px 16px;border-radius:14px;font-weight:700}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg)}
+.fb.bad strong{color:var(--bad)}
+.fb p{margin:6px 0 0;font-weight:400;color:var(--ink)}
+.item{background:var(--card);border:3px dashed var(--gold);border-radius:18px;padding:20px;text-align:center;font:600 clamp(20px,5vw,24px)/1.25 Fredoka,sans-serif;margin-bottom:14px;min-height:90px;display:grid;place-items:center}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.bin{background:var(--g2);color:var(--ink);border:2px solid transparent;border-radius:14px;padding:14px 10px;min-height:60px;font-weight:800}
+.bin.ok{background:var(--okbg);border-color:var(--ok)}
+.bin.bad{background:var(--badbg);border-color:var(--bad)}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mcol{display:grid;gap:10px;align-content:start}
+.mi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 10px;min-height:56px;font-weight:700;font-size:15px;line-height:1.3;text-align:center}
+.mi.sel{border-color:var(--gold);background:var(--g2)}
+.mi.done{opacity:.35;border-color:var(--ok)}
+.mi.bad{border-color:var(--bad);background:var(--badbg)}
+.olist{counter-reset:o;display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.olist li{counter-increment:o;background:var(--okbg);border-radius:12px;padding:10px 12px 10px 46px;position:relative;font-weight:700}
+.olist li::before{content:counter(o);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--ok);color:var(--bg);display:grid;place-items:center;font-size:14px}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.res{text-align:center;padding:24px 10px}
+.res .big{font-size:54px;color:var(--gold);letter-spacing:4px}
+.res h2{font-size:30px;margin:8px 0}
+.res p{color:var(--mute)}
+.res .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.cheer{min-height:24px;text-align:center;font-weight:800;color:var(--gold);margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(10,20,14,.6);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .card{max-width:420px;width:100%}
+.modal input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0}
+</style>
+
+<div class="wrap" style="padding-bottom:0"><a href="../../" style="font-weight:800;font-size:15px;color:var(--mute);text-decoration:none">← Főoldal</a></div>
+<div class="wrap" id="app" style="padding-top:8px"><p>Betöltés…</p></div>
+
+<script>
+{
+/* ============ TANANYAG ============ */
+var S = [
+{id:"s1",title:"Mi a mese?",sub:"Meghatározás, jellemzők, szájhagyomány",
+learn:[
+{h:"A mese meghatározása",t:"<p>A mese <b>csodás, hihetetlen, valószerűtlen</b> elemekkel átszőtt, <b>kitalált történet</b>.</p><p>Szereplői és helyszínei a <b>valóságból</b> és a <b>fantázia világából</b> kerülnek ki.</p><p>A történet végén a jó elnyeri <b>jutalmát</b>, a rossz pedig elnyeri méltó <b>büntetését</b>.</p>"},
+{h:"A mese jellemzői",t:"<ul><li><b>mesei kezdés</b></li><li><b>mesei befejezés</b></li><li><b>meseszámok</b></li><li><b>mesei szereplők</b></li><li><b>állandó szófordulatok</b></li></ul>"},
+{h:"Miért szeretjük a meséket?",t:"<p>Tudjuk, hogy „ez csak mese”, mégis elfogadjuk. A mesében <b>az igazság győz</b>.</p><ul><li>A szegény, elnyomott <b>legkisebb fiú</b> nem él vissza a győzelmével, gyakran még rossz testvéreinek is <b>megbocsát</b>.</li><li>A <b>jótett</b> elnyeri jutalmát: akin a hős önzetlenül segített, az a legnehezebb pillanatban <b>viszontsegít</b>.</li><li>A hősök <b>természetfeletti segítséget</b> kapnak: táltos ló, óriások, győzhetetlen kard, bocskor és ostor.</li></ul>"},
+{h:"Szájhagyomány",t:"<p>Régen <b>élőszóban</b> mesélték el a történeteket, így fennmaradásuk a <b>szájhagyományhoz</b> kötődött.</p><p>A népmesék szerzőit <b>nem tudjuk megnevezni</b>.</p>"},
+{h:"Mikor meséltek régen?",t:"<p>Az <b>őszi és téli</b> hónapokban, a hosszú estéken, amikor kevesebb volt a munka a földeken.</p><p>A falusiak összegyűltek <b>kukoricamorzsolásra</b>, <b>fonásra, szövésre</b>, <b>kelengyekészítésre</b>, és egy jóbeszédű, gazdag fantáziájú mesélő lekötötte a figyelmüket.</p><p><b>Kelengye</b>: a menyasszony ruhából, fehérneműből, ágyneműből álló <b>hozománya</b>.</p>"}],
+games:[
+{type:"tf",title:"Igaz vagy hamis?",items:[
+["A mese kitalált történet.",1],["A mese végén a rossz elnyeri jutalmát.",0],["A mese szereplői csak a fantázia világából kerülnek ki.",0],["A népmeséket régen élőszóban mesélték.",1],["A népmesék szerzőjét mindig ismerjük.",0],["Régen főleg nyáron, aratás közben meséltek.",0],["A kelengye a menyasszony hozománya.",1],["A meseszám a mese egyik jellemzője.",1],["A mesében a jótett elnyeri jutalmát.",1]]}],
+quiz:[
+{q:"Mi a mese?",a:"Csodás, valószerűtlen elemekkel átszőtt, kitalált történet",w:["Megtörtént eseményről szóló beszámoló","Egy híres ember élettörténete","Rövid, rímes vers a természetről"]},
+{q:"Mi történik a mese végén?",a:"A jó elnyeri jutalmát, a rossz a büntetését",w:["A rossz mindig megmenekül","Mindenki szomorú marad","A hős visszafordul, és feladja"]},
+{q:"Honnan kerülnek ki a mese szereplői és helyszínei?",a:"A valóságból és a fantázia világából",w:["Csak a valóságból","Csak a fantázia világából","A történelemkönyvekből"]},
+{q:"Melyik NEM a mese jellemzője?",a:"Pontos évszámok és dátumok",w:["Mesei kezdés és befejezés","Meseszámok","Állandó szófordulatok"]},
+{q:"Hogyan maradtak fenn régen a népmesék?",a:"Szájhagyomány útján, élőszóban",w:["Nyomtatott könyvekben","Kőtáblákra vésve","Újságcikkekben"]},
+{q:"Mikor meséltek régen a legszívesebben?",a:"Ősszel és télen, a hosszú estéken",w:["Nyáron, aratás közben","Tavasszal, vetéskor","Csak ünnepnapokon délben"]},
+{q:"Mi a kelengye?",a:"A menyasszony hozománya (ruha, fehérnemű, ágynemű)",w:["Egy varázseszköz a mesében","A mesélő jutalma","Egy falusi tánc"]},
+{q:"Mit tesz gyakran a győztes legkisebb fiú rossz testvéreivel?",a:"Megbocsát nekik",w:["Bosszút áll rajtuk","Elűzi őket az országból","Kővé változtatja őket"]},
+{q:"Mi történik azzal, akin a hős önzetlenül segített?",a:"A legnehezebb pillanatban viszontsegít",w:["Elfelejti a hőst","Ellenséggé válik","Elmenekül"]},
+{q:"Melyik közös munka közben meséltek régen?",a:"Kukoricamorzsolás",w:["Szénagyűjtés","Szüret","Favágás"]}]},
+
+{id:"s2",title:"Népmese vagy műmese?",sub:"Eredet és forma szerint",
+learn:[
+{h:"Népmese",t:"<ul><li><b>népköltészeti</b> alkotás</li><li><b>nem ismerjük</b> a szerzőjét</li><li><b>közösségi</b> alkotás</li><li><b>szájhagyomány</b> útján, élőszóban terjed</li><li>szövege <b>változik</b>, <b>sok változata</b> van</li></ul>"},
+{h:"Műmese",t:"<ul><li><b>műköltészeti</b> alkotás</li><li>szerzője <b>ismert</b></li><li><b>egyéni</b> alkotás</li><li><b>olvasásra</b> szánt, <b>nyomtatott</b> formájú</li><li>szövege <b>állandó</b></li></ul>"},
+{h:"Forma szerint",t:"<p>A mese lehet <b>prózai</b> formájú vagy <b>verses</b> formájú.</p>"}],
+games:[
+{type:"sort",title:"Népmese vagy műmese?",bins:["Népmese","Műmese"],items:[
+["népköltészeti alkotás",0],["nem ismerjük a szerzőjét",0],["közösségi alkotás",0],["élőszóban terjed",0],["szövege változik",0],["sok változata van",0],
+["műköltészeti alkotás",1],["szerzője ismert",1],["egyéni alkotás",1],["olvasásra szánt",1],["nyomtatott formájú",1],["szövege állandó",1]]}],
+quiz:[
+{q:"Melyik mesének NEM ismerjük a szerzőjét?",a:"Népmese",w:["Műmese","Mindkettőnek ismerjük","Verses mese"]},
+{q:"Melyik mesének állandó a szövege?",a:"Műmese",w:["Népmese","Egyiknek sem","Mindkettőnek"]},
+{q:"Melyik a közösségi alkotás?",a:"Népmese",w:["Műmese","Verses mese","Prózai mese"]},
+{q:"Melyik az egyéni alkotás?",a:"Műmese",w:["Népmese","Csalimese","Állatmese"]},
+{q:"A népmese ... alkotás.",a:"népköltészeti",w:["műköltészeti","tudományos","történelmi"]},
+{q:"A műmese ... alkotás.",a:"műköltészeti",w:["népköltészeti","közösségi","szájhagyományos"]},
+{q:"Miért van a népmeséknek sok változata?",a:"Mert élőszóban terjedt, és a szövege változott",w:["Mert sok szerzője volt egyszerre","Mert sokszor kinyomtatták","Mert mindig versben írták"]},
+{q:"Forma szerint milyen lehet a mese?",a:"Prózai vagy verses",w:["Népi vagy városi","Rövid vagy hosszú","Vidám vagy szomorú"]},
+{q:"Melyik igaz a műmesére?",a:"Olvasásra szánt, nyomtatott formájú",w:["Élőszóban terjed","Nem ismerjük a szerzőjét","Sok változata van"]}]},
+
+{id:"s3",title:"Mesetípusok",sub:"Tündér-, állat-, tréfás, hazugság- és mitikus mese",
+learn:[
+{h:"Tündérmese / varázsmese",t:"<p><b>Csodás elemek</b>, tündérek, sárkányok, óriások, táltosok és <b>segítőtársak</b> szerepelnek benne.</p><p>A hős (gyakran <b>a szegény ember legkisebb fia vagy lánya</b>) <b>próbákat</b> áll ki, elnyeri <b>a király lányát / fiát vagy fele királyságot</b>.</p><p>Határozottan érvényesül <b>az igazság</b>.</p><p>Példa: <i>Tündérszép Ilona és Árgyélus</i>, <i>Az égigérő fa</i>.</p>"},
+{h:"Állatmese = fabula",t:"<p>Az állatok <b>emberi tulajdonságokat</b> kapnak. Gyakran <b>tanulságosak</b>, tanító jellegűek.</p><p>Az <b>okosabb</b> (vagy <b>kisebb</b>) állat <b>túljár</b> az erősebb (pl. a farkas vagy a medve) <b>eszén</b>.</p>"},
+{h:"Tréfás mese",t:"<p>Fő jellemzője a <b>humor</b>.</p><p>Példa: <i>A bolond falu</i> – humoros, <b>gúnyos</b> hangvételű, <b>egy emberi tulajdonságot</b> figuráz ki.</p>"},
+{h:"Hazugságmese / csalimese",t:"<p>Teljesen <b>képtelen történetek halmozása</b> a humor kedvéért.</p><p>Pl. <b>nagyotmondások</b>, ahol a hős hihetetlen dolgokat állít magáról.</p>"},
+{h:"Mitikus mese",t:"<p>Gyökerei a <b>mítoszok világába</b> vezetnek vissza. A hős <b>természetfeletti képességekkel</b> rendelkezik.</p><p>Példa: <i>Fehérlófia</i>.</p>"}],
+games:[
+{type:"match",title:"Párosítsd a típust a jellemzőjével!",pairs:[
+["Tündérmese","Csodás elemek, próbák, fele királyság"],["Állatmese (fabula)","Az állatok emberi tulajdonságokat kapnak"],["Tréfás mese","Humor, egy emberi tulajdonságot figuráz ki"],["Hazugságmese","Képtelen történetek, nagyotmondás"],["Mitikus mese","A gyökerei a mítoszokig nyúlnak vissza"]]},
+{type:"match",title:"Párosítsd a másik nevével!",pairs:[["Tündérmese","Varázsmese"],["Állatmese","Fabula"],["Hazugságmese","Csalimese"]]},
+{type:"sort",title:"Melyik mesetípus?",bins:["Tündérmese","Állatmese","Tréfás mese","Hazugságmese","Mitikus mese"],items:[
+["Az égigérő fa",0],["Tündérszép Ilona és Árgyélus",0],["A bolond falu",2],["Fehérlófia",4],["A róka túljár a medve eszén.",1],["A hős azt állítja, hogy felugrott a Holdra.",3],["A legkisebb királyfi próbákat áll ki, és elnyeri fele királyságot.",0],["Egy falu lakóinak butaságán nevetünk.",2],["A farkas tanulságos módon pórul jár.",1],["A táltos hős az alvilágban sárkányokkal harcol.",4]]}],
+quiz:[
+{q:"Mi az állatmese másik neve?",a:"Fabula",w:["Csalimese","Varázsmese","Monda"]},
+{q:"Mi a tündérmese másik neve?",a:"Varázsmese",w:["Fabula","Tréfás mese","Hazugságmese"]},
+{q:"Mi a hazugságmese másik neve?",a:"Csalimese",w:["Fabula","Varázsmese","Mitikus mese"]},
+{q:"Ki a tündérmese hőse gyakran?",a:"A szegény ember legkisebb fia vagy lánya",w:["Egy gonosz boszorkány","A király legidősebb fia","Egy okos róka"]},
+{q:"Mit nyer el a tündérmese hőse a végén?",a:"A király lányát / fiát vagy fele királyságot",w:["Egy zsák aranyat a sárkánytól","Semmit, mert hazamegy","Egy új lovat"]},
+{q:"Az okosabb kis állat túljár a farkas eszén. Milyen mese ez?",a:"Állatmese",w:["Tündérmese","Hazugságmese","Mitikus mese"]},
+{q:"Képtelen történetek halmozása, nagyotmondás. Milyen mese ez?",a:"Hazugságmese",w:["Állatmese","Tündérmese","Mitikus mese"]},
+{q:"Milyen mese A bolond falu?",a:"Tréfás mese",w:["Tündérmese","Állatmese","Mitikus mese"]},
+{q:"Milyen mese a Fehérlófia?",a:"Mitikus mese",w:["Tréfás mese","Állatmese","Csalimese"]},
+{q:"Milyen mese Az égigérő fa?",a:"Tündérmese",w:["Állatmese","Tréfás mese","Hazugságmese"]},
+{q:"Milyenek gyakran az állatmesék?",a:"Tanulságosak, tanító jellegűek",w:["Képtelenek és hazugok","Mindig versesek","Szomorú végűek"]}]},
+
+{id:"s4",title:"Szereplők és szerepkörök",sub:"Mi kell a tündérmeséhez? – 1. rész",
+learn:[
+{h:"Mesealak és mesehős",t:"<p>A <b>mesealak</b> a mese <b>szereplője</b>.</p><p>A <b>mesehős</b> nem pusztán egy szereplő, hanem a szereplők közül <b>a legfontosabb, a központi alak</b>.</p>"},
+{h:"Szereplők",t:"<p><b>Valóságos</b>: parasztok, szolgák, mesteremberek, katonák, bírók stb.</p><p><b>Mesei</b>: tündérek, varázslók, boszorkányok, sárkányok, ördögök, törpék stb.</p>"},
+{h:"Főhős és ellenség",t:"<p><b>Főhős</b>: <b>útnak indul</b>, <b>teljesíti a próbát</b>, <b>győzedelmeskedik</b>.</p><p><b>Ellenség</b>: <b>üldözi</b> a hőst, és <b>megküzd</b> vele. <b>Jogtalanul követel</b>.</p>"},
+{h:"A többi szerepkör",t:"<ul><li><b>Álhős</b>: nincs <b>varázseszköze</b></li><li><b>Útnak indító</b>: <b>elindítja</b> a hőst</li><li><b>Segítőtárs</b>: segíti a <b>helyváltoztatást</b>, <b>átváltoztatja</b> a hőst</li><li><b>Adományozó</b>: <b>varázseszközt</b> ad</li><li><b>A keresett személy</b>: <b>királykisasszony</b></li></ul>"},
+{h:"Példa: Tündérszép Ilona és Árgyélus",t:"<ul><li>Árgyélus – <b>főhős</b></li><li>Árgyélus bátyjai – <b>álhősök</b></li><li>a király – <b>útnak indító</b></li><li>Tündérszép Ilona – <b>keresett személy</b></li><li>3 ördög – tőlük szerzi a varázseszközöket: <b>adományozó</b></li><li>vén boszorkány – <b>ellenség</b></li></ul>"}],
+games:[
+{type:"match",title:"Melyik szerepkör mit csinál?",pairs:[
+["Főhős","Útnak indul, teljesíti a próbát"],["Ellenség","Üldözi a hőst, jogtalanul követel"],["Álhős","Nincs varázseszköze"],["Útnak indító","Elindítja a hőst"],["Segítőtárs","Segíti a helyváltoztatást"],["Adományozó","Varázseszközt ad"],["Keresett személy","Királykisasszony"]]},
+{type:"sort",title:"Valóságos vagy mesei szereplő?",bins:["Valóságos","Mesei"],items:[
+["paraszt",0],["szolga",0],["mesterember",0],["katona",0],["bíró",0],["tündér",1],["varázsló",1],["boszorkány",1],["sárkány",1],["ördög",1],["törpe",1]]},
+{type:"sort",title:"Árgyélus szereplői – ki milyen szerepkör?",bins:["Főhős","Álhős","Útnak indító","Keresett személy","Adományozó","Ellenség"],items:[
+["Árgyélus",0],["Árgyélus bátyjai",1],["a király",2],["Tündérszép Ilona",3],["3 ördög",4],["vén boszorkány",5]]}],
+quiz:[
+{q:"Mi a mesealak?",a:"A mese szereplője",w:["A mese helyszíne","A mese címe","A mese tanulsága"]},
+{q:"Ki a mesehős?",a:"A szereplők közül a legfontosabb, központi alak",w:["Bármelyik mellékszereplő","Mindig a mesélő","Az ellenség"]},
+{q:"Ki ad varázseszközt a hősnek?",a:"Az adományozó",w:["Az álhős","Az útnak indító","Az ellenség"]},
+{q:"Kinek nincs varázseszköze?",a:"Az álhősnek",w:["Az adományozónak","A segítőtársnak","A főhősnek a végén"]},
+{q:"Ki indítja el a hőst?",a:"Az útnak indító",w:["A keresett személy","Az adományozó","Az álhős"]},
+{q:"Ki segíti a helyváltoztatást, és átváltoztatja a hőst?",a:"A segítőtárs",w:["Az ellenség","Az álhős","Az útnak indító"]},
+{q:"Ki a keresett személy a tündérmesében?",a:"A királykisasszony",w:["A boszorkány","A király","Az öreg anyó"]},
+{q:"Mit csinál az ellenség?",a:"Üldözi a hőst, megküzd vele, jogtalanul követel",w:["Varázseszközt ad","Elindítja a hőst","Átváltoztatja a hőst"]},
+{q:"Mit csinál a főhős?",a:"Útnak indul, teljesíti a próbát, győzedelmeskedik",w:["Üldözi a többieket","Otthon vár","Varázseszközt ad"]},
+{q:"Melyik VALÓSÁGOS szereplő?",a:"Katona",w:["Tündér","Sárkány","Törpe"]},
+{q:"Melyik MESEI szereplő?",a:"Boszorkány",w:["Bíró","Szolga","Mesterember"]},
+{q:"Ki a központi alak a Tündérszép Ilona és Árgyélusban?",a:"Árgyélus",w:["Tündérszép Ilona","A király","A vén boszorkány"]}]},
+
+{id:"s5",title:"Helyszínek, tárgyak, meseformulák",sub:"Mi kell a tündérmeséhez? – 2. rész",
+learn:[
+{h:"Helyszínek",t:"<p><b>Valóságos</b>: út, ház, palota, kunyhó, erdő, mező, tó, folyó stb.</p><p><b>Mesei</b>: <b>elvarázsolt kastély</b>, <b>Tündérország</b>, <b>Óperenciás-tenger</b>, <b>alvilág</b> stb.</p>"},
+{h:"Ismétlődő tettek, cselekedetek",t:"<p><b>Valóságos</b>: születés, házasság, vándorút, halál, vadászat, párviadal stb.</p><p><b>Mesei</b>: <b>próbatételek</b>, <b>csodálatos képességek</b>, fegyverek, <b>varázseszközök megszerzése</b>, <b>feltámadás</b> stb.</p>"},
+{h:"Eszközök, tárgyak",t:"<p><b>Valóságos</b>: bútorok, szerszámok, ruhák, fegyverek stb.</p><p><b>Mesei</b>: <b>hétmérföldes csizma</b>, <b>varázsgyűrű</b>, bocskor, ostor, köpönyeg, <b>az élet vize</b> stb.</p>"},
+{h:"Átváltozások",t:"<p>A szereplők <b>ideiglenes vagy végleges átalakulása</b> a mesében:</p><p>ember ⟷ <b>kő</b>, ember ⟷ valamilyen <b>állat</b> stb.</p>"},
+{h:"Meseformulák",t:"<p><b>Mesekezdet</b>: „<b>Egyszer volt, hol nem volt…</b>”, „<b>Élt valamikor régen…</b>”</p><p><b>Mesebefejezés</b>: „<b>Addig éltek, míg meg nem haltak…</b>”</p><p><b>Állandó kifejezések</b>: „<b>ment, mendegélt…</b>”, „<b>telt-múlt az idő…</b>”, „<b>hűlt helyét lelte…</b>”</p><p><b>Meseszámok</b>: <b>három, hét, tizenkettő, száz</b> stb.</p>"}],
+games:[
+{type:"sort",title:"Valóságos vagy mesei?",bins:["Valóságos","Mesei"],items:[
+["kunyhó",0],["palota",0],["erdő",0],["folyó",0],["elvarázsolt kastély",1],["Tündérország",1],["Óperenciás-tenger",1],["alvilág",1],
+["házasság",0],["vándorút",0],["vadászat",0],["párviadal",0],["próbatétel",1],["varázseszköz megszerzése",1],["feltámadás",1],
+["bútor",0],["szerszám",0],["hétmérföldes csizma",1],["varázsgyűrű",1],["az élet vize",1]]},
+{type:"match",title:"Fejezd be a meseformulát!",pairs:[
+["Egyszer volt,","hol nem volt…"],["Addig éltek,","míg meg nem haltak"],["ment,","mendegélt"],["telt-","múlt az idő"],["hűlt","helyét lelte"],["Élt valamikor","régen…"]]},
+{type:"sort",title:"Milyen meseformula?",bins:["Mesekezdet","Mesebefejezés","Állandó kifejezés","Meseszám"],items:[
+["Egyszer volt, hol nem volt…",0],["Élt valamikor régen…",0],["Addig éltek, míg meg nem haltak…",1],["ment, mendegélt…",2],["telt-múlt az idő…",2],["hűlt helyét lelte…",2],["hét",3],["tizenkettő",3],["három",3],["száz",3]]}],
+quiz:[
+{q:"Melyik MESEI helyszín?",a:"Óperenciás-tenger",w:["Kunyhó","Folyó","Mező"]},
+{q:"Melyik VALÓSÁGOS helyszín?",a:"Palota",w:["Tündérország","Alvilág","Elvarázsolt kastély"]},
+{q:"Melyik MESEI tett, cselekedet?",a:"Feltámadás",w:["Házasság","Vadászat","Születés"]},
+{q:"Melyik MESEI tárgy?",a:"Hétmérföldes csizma",w:["Bútor","Szerszám","Ruha"]},
+{q:"Mi az átváltozás a mesében?",a:"A szereplők ideiglenes vagy végleges átalakulása",w:["Amikor a hős új ruhát vesz","Amikor helyszínt vált a mese","Amikor véget ér a mese"]},
+{q:"Melyik példa átváltozásra?",a:"Ember ⟷ kő",w:["Ház ⟷ palota","Nyár ⟷ tél","Út ⟷ folyó"]},
+{q:"Melyek a meseszámok?",a:"Három, hét, tizenkettő, száz",w:["Kettő, négy, hat, nyolc","Egy, öt, tíz, húsz","Öt, kilenc, tizenegy, ezer"]},
+{q:"„Addig éltek, míg meg nem haltak…” – mi ez?",a:"Mesebefejezés",w:["Mesekezdet","Meseszám","Átváltozás"]},
+{q:"„Egyszer volt, hol nem volt…” – mi ez?",a:"Mesekezdet",w:["Mesebefejezés","Állandó kifejezés","Varázsige"]},
+{q:"„ment, mendegélt…” – mi ez?",a:"Állandó kifejezés",w:["Mesekezdet","Mesebefejezés","Meseszám"]},
+{q:"Melyik mesei eszköz, tárgy?",a:"Az élet vize",w:["Kalapács","Asztal","Kenyér"]}]},
+
+{id:"s6",title:"Az olvasott mesék",sub:"Árgyélus · A bolond falu · Az égigérő fa",
+learn:[
+{h:"Tündérszép Ilona és Árgyélus",t:"<ul><li><b>tündérmese</b></li><li><b>beszélő nevek</b></li><li><b>varázstárgyak</b></li><li><b>csodás elemek</b></li></ul><p>A legfontosabb, központi alak <b>Árgyélus</b>. A királyfi még <b>esendő</b> szereplőként küzdött meg az ártó erőkkel. <b>Kitartása és bátorsága</b> – valamint a <b>varázseszközök</b> – révén végül elnyerte a jutalmát.</p><p>Hosszú vándorútja során <b>7 helyszínen</b> fordult meg, hogy megtalálja szerelmét. A <b>kezdő és a végső helyszín azonos</b>.</p>"},
+{h:"A bolond falu",t:"<ul><li><b>tréfás mese</b></li><li><b>humoros, gúnyos</b> hangvételű</li><li><b>egy emberi tulajdonságot</b> figuráz ki</li></ul>"},
+{h:"Az égigérő fa – szerkezete",t:"<p><b>tündérmese</b></p><p><b>I. Probléma</b>: a királykisasszony nem akar férjhez menni.</p><p><b>II. Tragédia</b> (<b>forgószél</b>) – a király <b>tehetetlensége</b> – <b>felhívás</b>.</p><p><b>III. A főhős megjelenése</b> – <b>küldetés</b> – <b>próbatételek</b>.</p><p><b>IV. Hazatérés, jutalom</b>.</p>"}],
+games:[
+{type:"order",title:"Az égigérő fa – tedd sorba!",items:["Probléma: a királykisasszony nem akar férjhez menni","Tragédia: a forgószél","A király tehetetlensége","Felhívás","A főhős megjelenése","Küldetés","Próbatételek","Hazatérés, jutalom"]},
+{type:"sort",title:"Melyik meséhez tartozik?",bins:["Árgyélus","A bolond falu","Az égigérő fa"],items:[
+["beszélő nevek",0],["Tündérszép Ilona",0],["7 helyszín a vándorúton",0],["3 ördög",0],["tréfás mese",1],["gúnyos hangvétel",1],["egy emberi tulajdonságot figuráz ki",1],["forgószél",2],["a király tehetetlensége",2],["a királykisasszony nem akar férjhez menni",2]]}],
+quiz:[
+{q:"Milyen mese a Tündérszép Ilona és Árgyélus?",a:"Tündérmese",w:["Tréfás mese","Állatmese","Mitikus mese"]},
+{q:"Mi jellemzi a Tündérszép Ilona és Árgyélust?",a:"Beszélő nevek, varázstárgyak, csodás elemek",w:["Beszélő állatok, tanulság","Humor, gúny","Nagyotmondás, képtelenség"]},
+{q:"Minek köszönhetően nyerte el Árgyélus a jutalmát?",a:"Kitartásának, bátorságának és a varázseszközöknek",w:["Csak a szerencsének","A bátyjai segítségének","Annak, hogy legyőzhetetlen táltos volt"]},
+{q:"Hány helyszínen fordult meg Árgyélus a vándorútján?",a:"7",w:["3","12","100"]},
+{q:"Mi igaz Árgyélus kezdő és végső helyszínére?",a:"Azonos",w:["Az egyik Tündérország, a másik az alvilág","Mindkettő tenger","Nem tudjuk"]},
+{q:"Milyen mese A bolond falu?",a:"Tréfás mese",w:["Tündérmese","Mitikus mese","Állatmese"]},
+{q:"Milyen a hangvétele A bolond falunak?",a:"Humoros, gúnyos",w:["Szomorú, komoly","Félelmetes","Ünnepélyes"]},
+{q:"Mit figuráz ki A bolond falu?",a:"Egy emberi tulajdonságot",w:["Egy állat szokásait","A sárkányokat","A királyt és a tündéreket"]},
+{q:"Mi a probléma Az égigérő fa elején?",a:"A királykisasszony nem akar férjhez menni",w:["A király megbetegszik","Leég a palota","Elfogy a víz"]},
+{q:"Mi a tragédia Az égigérő fában?",a:"A forgószél",w:["Az árvíz","A tűzvész","A háború"]},
+{q:"Mi következik a főhős megjelenése után?",a:"Küldetés és próbatételek",w:["Rögtön a lakodalom","A felhívás","A forgószél"]},
+{q:"Mivel zárul Az égigérő fa?",a:"Hazatérés, jutalom",w:["A hős a fán marad","A király tehetetlenségével","A forgószéllel"]}]},
+
+{id:"s7",title:"Fehérlófia",sub:"Mitikus mese, felvilág – alvilág – felvilág",
+learn:[
+{h:"Mitikus mese",t:"<p>Fehérlófia <b>táltos</b>, és <b>legyőzhetetlen</b> a történet során. A mű gyökerei a <b>mítoszok világába</b> vezetnek vissza: <b>mitikus mese</b>.</p><p>A főszereplő <b>természetfeletti képességekkel</b> rendelkezik, melyek <b>nagyszabású tettekben</b> mutatkoznak meg.</p>"},
+{h:"Honnan erednek a képességei?",t:"<p>Ősi hiedelem: az emberek <b>állatősöktől</b> származnak, így megkapják azok <b>erejét, bátorságát és ravaszságát</b>.</p><p><b>Árpád vezér</b> családja a <b>turulmadártól</b> származtatta magát.</p><p>A mese eredete a <b>honfoglalás előtti</b> időkbe nyúlik vissza.</p><p>A <b>fehér ló</b> – Fehérlófia anyja – <b>túlvilági lényként tisztelt</b> állat, ő nevelte és szoptatta a fiát.</p>"},
+{h:"Felvilág – alvilág – felvilág",t:"<p>A hős a <b>felvilágban</b> (a földön) és az <b>alvilágban</b> is harcol. Az alvilágban <b>élet-halál harcban</b> legyőzi a gonoszt megtestesítő erőket.</p><p>Innen csak <b>nagy áldozatok</b> árán juthat vissza a felvilágba.</p><p>Fehérlófia szülőföldje, a felvilág: <b>az Óperenciás-tengeren túl</b>, <b>nagy fák</b>, <b>rengeteg erdő</b>.</p>"},
+{h:"A sárkányok",t:"<p>A gonosz erőket a <b>sárkányok</b> testesítik meg. Erejük egyre hatalmasabb: <b>három, hat, sőt tizenkét</b> fejük van.</p><p>Legyőzőjük csak kivételes képességű szereplő, <b>csak maga a táltos</b> lehet.</p>"},
+{h:"A történet röviden",t:"<ul><li>A <b>fehér ló</b> neveli, hatalmas erőt kap.</li><li>Birkózásban legyőzi társait: <b>Fanyűvő, Kőmorzsoló, Vasgyúró</b>.</li><li>Az erdei kunyhóban <b>Hétszűnyű Kapanyányimonyók</b>, a pici, hosszú szakállú emberke sorra megveri a társakat. Fehérlófia a szakállánál fogva <b>fába csípteti</b>, de az elszökik.</li><li>A nyoma egy <b>lyukhoz</b> vezet: Fehérlófia leereszkedik az <b>alvilágba</b>.</li><li>Legyőzi a <b>sárkányokat</b>, kiszabadítja a <b>három királylányt</b>.</li><li>A hűtlen társak felhúzzák a lányokat, őt <b>lent hagyják</b>.</li><li>A <b>griffmadár</b> hozza fel a felvilágba; útközben a <b>saját kezét, lábát</b> adja neki enni.</li><li>Hazatér, és <b>igazi király</b> lesz.</li></ul>"},
+{h:"A füzetből",t:"<p>A hős <b>próbákon keresztül</b> éri el, hogy <b>férfivá</b> váljék. A mesében sok a <b>szimbólum</b>.</p><p><b>Miben változott meg az út végén?</b> <b>Erősebb, bátrabb és okosabb</b> lett.</p><p><b>Mitől lett igazi király?</b> <b>Megmentette a királylányokat</b>, odaadta a griffmadárnak a <b>kezét, lábát</b>, és <b>nem csak magára gondolt</b>.</p>"}],
+games:[
+{type:"order",title:"Fehérlófia története – tedd sorba!",items:["A fehér ló neveli","Legyőzi Fanyűvőt, Kőmorzsolót és Vasgyúrót","Hétszűnyű Kapanyányimonyók megveri a társakat","Leereszkedik a lyukon az alvilágba","Legyőzi a sárkányokat, kiszabadítja a királylányokat","A társak lent hagyják","A griffmadár felhozza","Hazatér, és király lesz"]},
+{type:"order",title:"Egyre erősebb sárkányok",items:["3 fejű sárkány","6 fejű sárkány","12 fejű sárkány"]},
+{type:"match",title:"Ki kicsoda?",pairs:[
+["Fehér ló","Fehérlófia anyja, túlvilági lényként tisztelt"],["Fanyűvő, Kőmorzsoló, Vasgyúró","A hős erős, de hűtlen társai"],["Hétszűnyű Kapanyányimonyók","Pici, hosszú szakállú emberke"],["Sárkányok","A gonosz erők megtestesítői"],["Griffmadár","Felhozza a hőst a felvilágba"],["Turulmadár","Árpád vezér családjának őse"]]}],
+quiz:[
+{q:"Milyen mese a Fehérlófia?",a:"Mitikus mese",w:["Tréfás mese","Állatmese","Hazugságmese"]},
+{q:"Mit jelent, hogy Fehérlófia táltos?",a:"Természetfeletti képességekkel rendelkezik",w:["Lovakat tenyészt","Király a születésétől","Varázsló tanítványa"]},
+{q:"Mi az ősi hiedelem Fehérlófia képességeiről?",a:"Az emberek állatősöktől származnak, és megkapják azok erejét",w:["A képességeit egy tündértől kapta","Varázsitalt ivott","A sárkányoktól tanulta"]},
+{q:"Kitől származtatta magát Árpád vezér családja?",a:"A turulmadártól",w:["A griffmadártól","A fehér lótól","A sárkánytól"]},
+{q:"Mikorra nyúlik vissza a Fehérlófia eredete?",a:"A honfoglalás előtti időkbe",w:["Mátyás király korába","A múlt századba","A középkori lovagokhoz"]},
+{q:"Hol harcol Fehérlófia?",a:"A felvilágban és az alvilágban is",w:["Csak a földön","Csak a tengeren","Csak Tündérországban"]},
+{q:"Kik testesítik meg a gonosz erőket a mesében?",a:"A sárkányok",w:["A királylányok","A griffmadarak","A fehér lovak"]},
+{q:"Hány fejük van a sárkányoknak?",a:"Három, hat, sőt tizenkettő",w:["Egy, kettő, három","Hét, hét, hét","Száz"]},
+{q:"Ki győzheti le a sárkányokat?",a:"Csak a táltos",w:["Bármelyik katona","A társak együtt","A király"]},
+{q:"Kik Fehérlófia társai?",a:"Fanyűvő, Kőmorzsoló, Vasgyúró",w:["Hold, Szél, Állatkirály","Árgyélus bátyjai","Három ördög"]},
+{q:"Ki hozta fel Fehérlófiát az alvilágból?",a:"A griffmadár",w:["A turulmadár","A társai","A fehér ló"]},
+{q:"Mit adott Fehérlófia a griffmadárnak?",a:"A saját kezét, lábát",w:["Aranyalmát","A kardját","Egy királylányt"]},
+{q:"Milyen a felvilág, Fehérlófia szülőföldje?",a:"Óperenciás-tengeren túl, nagy fák, rengeteg erdő",w:["Sivatag és homokdűnék","Jéghegyek és hó","Nagy város, palotákkal"]},
+{q:"Miben változott meg Fehérlófia az út végén?",a:"Erősebb, bátrabb és okosabb lett",w:["Gyávább lett","Elfelejtett mindent","Kisebb és gyengébb lett"]},
+{q:"Mitől lett igazi király?",a:"Megmentette a királylányokat, és nem csak magára gondolt",w:["Örökölte a trónt","Legyőzte a griffmadarat","Elvette a társai kincsét"]},
+{q:"Mit kell elérnie a hősnek a próbákon keresztül?",a:"Hogy férfivá váljék",w:["Hogy gazdag legyen","Hogy varázsló legyen","Hogy ló legyen belőle"]}]}
+];
+var FINAL={id:"fin",title:"Nagy próba",sub:"Vegyes kérdések az égigérő fa tetején",games:[
+{type:"sort",title:"Melyik meséhez tartozik?",bins:["Árgyélus","A bolond falu","Az égigérő fa","Fehérlófia"],items:[
+["beszélő nevek",0],["7 helyszín a vándorúton",0],["Tündérszép Ilona",0],["tréfás mese",1],["egy emberi tulajdonságot figuráz ki",1],["forgószél",2],["a király tehetetlensége",2],["mitikus mese",3],["griffmadár",3],["Hétszűnyű Kapanyányimonyók",3],["3, 6 és 12 fejű sárkányok",3]]}]};
+
+/* ============ ÁLLAPOT ============ */
+var KEY="meseTanosveny1", D={name:"",st:{},miss:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object"){D.name=o.name||"";D.st=o.st||{};D.miss=o.miss||{};}}}catch(e){}
+try{var shn=(localStorage.getItem("learnings-name")||"").trim();if(shn)D.name=shn.slice(0,20);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+function stv(id){if(!D.st[id])D.st[id]={stars:0,games:{}};return D.st[id];}
+var ALLQ=[];S.forEach(function(s){s.quiz.forEach(function(q,i){q.id=s.id+"_"+i;ALLQ.push(q);});});
+function qById(id){for(var i=0;i<ALLQ.length;i++)if(ALLQ[i].id===id)return ALLQ[i];return null;}
+function missList(){return Object.keys(D.miss).map(qById).filter(function(x){return x;});}
+
+var app=document.getElementById("app");
+var V={view:"home"};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function starStr(n){var s="";for(var i=0;i<3;i++)s+=i<n?"★":"<span class='off'>★</span>";return s;}
+function nm(){return D.name?", "+esc(D.name):"";}
+var PRAISE=["Ügyes vagy","Szuper","Pontosan","Így kell ezt","Telitalálat","Nagyszerű"];
+function praise(){return PRAISE[Math.floor(Math.random()*PRAISE.length)]+nm()+"!";}
+function stationById(id){if(id==="fin")return FINAL;for(var i=0;i<S.length;i++)if(S[i].id===id)return S[i];return null;}
+function doneCount(){var n=0;S.forEach(function(s){if(stv(s.id).stars>0)n++;});if(stv("fin").stars>0)n++;return n;}
+
+/* ============ FA ============ */
+function treeSvg(){
+  var g="",ap="",i,y,side,x2,y2,on;
+  for(i=0;i<7;i++){y=272-i*31;side=i%2?1:-1;x2=160+side*(70+(i%3)*8);y2=y-20;
+    g+="<path d='M160 "+y+" Q"+(160+side*30)+" "+(y-4)+" "+x2+" "+y2+"' stroke='#6b4a2b' stroke-width='"+(9-i*0.7)+"' fill='none' stroke-linecap='round'/>";
+    g+="<circle cx='"+x2+"' cy='"+(y2-4)+"' r='"+(24-i)+"' fill='#4f9a62'/><circle cx='"+(x2-side*12)+"' cy='"+(y2+4)+"' r='"+(16-i)+"' fill='#3f8352'/><circle cx='"+(x2+side*6)+"' cy='"+(y2-14)+"' r='"+(12-i*0.6)+"' fill='#6fb57f'/>";
+    on=stv(S[i].id).stars>0;
+    ap+="<circle cx='"+x2+"' cy='"+(y2-2)+"' r='11' fill='"+(on?"#f2b72a":"rgba(255,255,255,.35)")+"' stroke='"+(on?"#a8700a":"rgba(255,255,255,.6)")+"' stroke-width='2'/><text x='"+x2+"' y='"+(y2+3)+"' text-anchor='middle' font-family='Fredoka,sans-serif' font-size='13' font-weight='600' fill='"+(on?"#3a2700":"#fff")+"'>"+(i+1)+"</text>";
+  }
+  on=stv("fin").stars>0;
+  return "<svg class='tree' viewBox='0 0 320 300' role='img' aria-label='Égigérő fa, "+doneCount()+" aranyalmával'>"+
+  "<ellipse cx='160' cy='296' rx='120' ry='8' fill='rgba(0,0,0,.18)'/>"+
+  "<g fill='rgba(255,255,255,.22)'><ellipse cx='60' cy='70' rx='48' ry='14'/><ellipse cx='95' cy='60' rx='30' ry='14'/><ellipse cx='262' cy='92' rx='46' ry='13'/><ellipse cx='235' cy='82' rx='26' ry='12'/><ellipse cx='40' cy='150' rx='34' ry='9'/><ellipse cx='285' cy='190' rx='32' ry='9'/></g>"+
+  "<path d='M146 298 C150 220 154 120 157 40 L163 40 C166 120 170 220 174 298 Z' fill='#7a5533'/><path d='M160 298 C161 220 162 120 162 40 L163 40 C166 120 170 220 174 298 Z' fill='#5d3f24'/>"+g+
+  "<circle cx='160' cy='36' r='30' fill='#4f9a62'/><circle cx='138' cy='46' r='20' fill='#3f8352'/><circle cx='184' cy='46' r='20' fill='#3f8352'/><circle cx='160' cy='20' r='18' fill='#6fb57f'/>"+
+  ap+
+  "<circle cx='160' cy='36' r='14' fill='"+(on?"#f2b72a":"rgba(255,255,255,.35)")+"' stroke='"+(on?"#a8700a":"rgba(255,255,255,.6)")+"' stroke-width='2'/><path d='M160 22 q4 -6 9 -5' stroke='#5d3f24' stroke-width='2' fill='none'/>"+
+  "</svg>";
+}
+
+/* ============ NÉZETEK ============ */
+function renderHome(){
+  var n=doneCount(),ms=missList().length;
+  var h="<div class='home'><div class='treebox'><h1>Mesés tanösvény</h1><p>Mássz fel az égigérő fára! Minden állomás végén kigyúl egy aranyalma.</p>"+treeSvg()+
+  "<div class='count'><span>"+n+" / 8</span><span class='bar'><i style='width:"+(n/8*100)+"%'></i></span></div></div><div class='list'>";
+  h+="<div class='hello'><span>"+(D.name?"Szia, "+esc(D.name)+"!":"Szia!")+" Válassz egy állomást.</span><button class='link' data-a='rename'>"+(D.name?"Névcsere":"Add meg a neved")+"</button></div>";
+  S.forEach(function(s,i){var t=stv(s.id);
+    h+="<button class='st"+(t.stars?" done":"")+"' data-a='open' data-id='"+s.id+"'><span class='num'>"+(i+1)+"</span><span><b>"+esc(s.title)+"</b><small>"+esc(s.sub)+"</small></span><span class='stars'>"+starStr(t.stars)+"</span></button>";});
+  var f=stv("fin");
+  h+="<button class='st final"+(f.stars?" done":"")+"' data-a='open' data-id='fin'><span class='num'>★</span><span><b>Nagy próba</b><small>Vegyes kérdések mindenből, a fa tetején</small></span><span class='stars'>"+starStr(f.stars)+"</span></button>";
+  if(ms)h+="<button class='st miss' data-a='missq'><span class='num'>"+ms+"</span><span><b>A nehéz kérdéseim</b><small>Amiket eddig elrontottál – gyakorold, amíg el nem tűnnek</small></span><span class='stars'>›</span></button>";
+  h+="</div></div>";
+  app.innerHTML=h;
+}
+function renderStation(){
+  var s=stationById(V.id),t=stv(s.id),tab=V.tab||(s.learn?"learn":"play"),h;
+  h="<div class='top'><button class='back' data-a='home' aria-label='Vissza'>‹</button><h2>"+esc(s.title)+"</h2></div>";
+  if(s.learn){h+="<div class='tabs'><button class='"+(tab==="learn"?"on":"")+"' data-a='tab' data-t='learn'>1. Tanuld</button><button class='"+(tab==="play"?"on":"")+"' data-a='tab' data-t='play'>2. Játék</button><button class='"+(tab==="quiz"?"on":"")+"' data-a='tab' data-t='quiz'>3. Próba</button></div>";}
+  if(tab==="learn"){
+    h+="<div class='tool'><span>Takard le a piros kulcsszavakat, és mondd fel! Koppints rájuk a felfedéshez.</span><button class='btn alt' data-a='hide'>"+(V.hide?"Mutasd mind":"Letakarom")+"</button></div><div class='"+(V.hide?"hide":"")+"' id='cards'>";
+    s.learn.forEach(function(c){h+="<div class='card'><h3>"+esc(c.h)+"</h3>"+c.t+"</div>";});
+    h+="</div><button class='btn big' data-a='tab' data-t='play'>Jöhet a játék ›</button>";
+  }else if(tab==="play"){
+    h+="<div class='glist'>";
+    s.games.forEach(function(g,i){h+="<button class='gbtn' data-a='game' data-i='"+i+"'><span>"+esc(g.title)+"<small>"+{sort:"Válogatás",match:"Párosítás",order:"Sorba rendezés",tf:"Igaz vagy hamis"}[g.type]+"</small></span><span class='tick'>"+(t.games[i]?"✓ kész":"›")+"</span></button>";});
+    if(s.id==="fin")h+="<button class='gbtn' data-a='quiz'><span>Vegyes kvíz – 20 kérdés<small>Ezért jár a csúcson lévő aranyalma</small></span><span class='stars'>"+starStr(t.stars)+"</span></button>";
+    h+="</div>";
+    if(s.learn)h+="<p style='margin-top:16px'><button class='btn big' data-a='tab' data-t='quiz'>Tovább a próbára ›</button></p>";
+  }else{
+    h+="<div class='card'><h3>Próba – "+s.quiz.length+" kérdés</h3><p>Ha elrontasz egy kérdést, pár kérdés múlva visszajön, és kétszer kell eltalálnod. Ha minden kérdést tudsz, kigyúl az aranyalma.</p><p>Eddigi eredményed: <span class='stars'>"+starStr(t.stars)+"</span></p></div><button class='btn big' data-a='quiz'>Indulhat a próba ›</button>";
+  }
+  app.innerHTML=h;
+}
+
+/* ============ KVÍZ (ismétlő) ============ */
+function startQuiz(qs,meta){
+  var Q={meta:meta,queue:shuf(qs).map(function(q){return{q:q,need:1,missed:false};}),total:qs.length,learned:0,err:0,streak:0,cur:null,ans:false};
+  V={view:"quiz",Q:Q,back:meta.back};nextQ();
+}
+function nextQ(){var Q=V.Q;if(!Q.queue.length){finishQuiz();return;}Q.cur=Q.queue.shift();Q.ans=false;
+  var q=Q.cur.q;Q.opts=q.tf?["Igaz","Hamis"]:shuf([q.a].concat(q.w));renderQuiz("");}
+function renderQuiz(fb){var Q=V.Q,q=Q.cur.q;
+  var h="<div class='play'><div class='top'><button class='back' data-a='leave' aria-label='Kilépés'>‹</button><h2>"+esc(Q.meta.title)+"</h2></div>";
+  h+="<div class='prog'><span>"+Q.learned+" / "+Q.total+"</span><span class='bar'><i style='width:"+(Q.learned/Q.total*100)+"%'></i></span></div>";
+  if(Q.cur.missed&&!Q.ans)h+="<div style='color:var(--bad);font-weight:800;font-size:14px'>Ez már volt – most figyelj!</div>";
+  h+="<div class='q'>"+esc(q.q)+"</div><div class='opts'>";
+  Q.opts.forEach(function(o,i){var c="";if(Q.ans){if(o===q.a)c=" ok";else if(o===Q.pick)c=" bad";}
+    h+="<button class='opt"+c+"' data-a='ans' data-i='"+i+"'"+(Q.ans?" disabled":"")+">"+esc(o)+"</button>";});
+  h+="</div>"+fb+"</div>";app.innerHTML=h;}
+function answer(i){var Q=V.Q;if(Q.ans)return;var q=Q.cur.q,o=Q.opts[i];Q.ans=true;Q.pick=o;
+  if(o===q.a){Q.streak++;Q.cur.need--;
+    if(Q.cur.need>0){Q.queue.splice(Math.min(3,Q.queue.length),0,Q.cur);}else{Q.learned++;if(Q.cur.missed&&D.miss[q.id]){delete D.miss[q.id];save();}}
+    var msg=Q.streak>0&&Q.streak%5===0?Q.streak+" jó válasz egymás után"+nm()+"!":praise();
+    renderQuiz("<div class='fb ok'>"+msg+"</div>");setTimeout(function(){if(V.Q===Q&&Q.ans)nextQ();},850);
+  }else{Q.streak=0;Q.err++;Q.cur.missed=true;Q.cur.need=2;if(!q.tf){D.miss[q.id]=1;save();}
+    Q.queue.splice(Math.min(3,Q.queue.length),0,Q.cur);
+    renderQuiz("<div class='fb bad'><strong>Nem ez.</strong><p>A helyes válasz: <b>"+esc(q.a)+"</b></p></div><p style='margin-top:12px'><button class='btn big' data-a='nextq'>Tovább ›</button></p>");}
+}
+function finishQuiz(){var Q=V.Q,m=Q.meta,stars=Q.err<=1?3:Q.err<=4?2:1;
+  if(m.game){stv(m.game.s.id).games[m.game.gi]=1;save();result(stars,(Q.err===0?"Hibátlan":"Kész")+nm()+"!",Q.err+" hiba.","again-q");return;}
+  if(m.sid){var t=stv(m.sid);if(stars>t.stars)t.stars=stars;save();}
+  result(stars,Q.err===0?"Hibátlan"+nm()+"!":"Megvan"+nm()+"!",Q.total+" kérdés, "+Q.err+" hiba."+(m.sid?" Kigyúlt az aranyalma!":""),"again-q");}
+function result(stars,title,txt,again){V.again=again;
+  app.innerHTML="<div class='play res'><div class='big'>"+starStr(stars)+"</div><h2>"+title+"</h2><p>"+txt+"</p><div class='row'><button class='btn alt' data-a='again'>Újra</button><button class='btn' data-a='leave'>Vissza</button></div></div>";}
+
+/* ============ JÁTÉKOK ============ */
+function startGame(s,gi){var g=s.games[gi];var G={s:s,gi:gi,g:g,err:0};
+  if(g.type==="tf"){startQuiz(g.items.map(function(it,k){return{id:s.id+"_tf"+k,q:it[0],a:it[1]?"Igaz":"Hamis",w:[it[1]?"Hamis":"Igaz"],tf:1};}),{title:g.title,game:G,back:{view:"station",id:s.id,tab:"play"}});return;}
+  if(g.type==="sort"){G.queue=shuf(g.items);G.total=g.items.length;G.done=0;}
+  if(g.type==="match"){G.pairs=shuf(g.pairs);G.pos=0;loadBatch(G);}
+  if(g.type==="order"){G.left=shuf(g.items.map(function(x,k){return k;}));G.next=0;}
+  V={view:"game",G:G,back:{view:"station",id:s.id,tab:"play"}};renderGame();}
+function loadBatch(G){G.batch=G.pairs.slice(G.pos,G.pos+5);G.rights=shuf(G.batch.map(function(p,k){return k;}));G.matched={};G.sel=-1;}
+function gameHead(G,a,b){return "<div class='play'><div class='top'><button class='back' data-a='leave' aria-label='Kilépés'>‹</button><h2>"+esc(G.g.title)+"</h2></div><div class='prog'><span>"+a+" / "+b+"</span><span class='bar'><i style='width:"+(a/b*100)+"%'></i></span></div>";}
+function renderGame(flash){var G=V.G,g=G.g,h;
+  if(g.type==="sort"){var it=G.queue[0];h=gameHead(G,G.done,G.total)+"<p style='color:var(--mute);margin:0 0 8px'>Hova tartozik?</p><div class='item' id='itm'>"+esc(it[0])+"</div><div class='bins'>";
+    g.bins.forEach(function(b,k){var c="";if(flash){if(k===it[1])c=" ok";else if(k===flash.pick)c=" bad";}h+="<button class='bin"+c+"' data-a='bin' data-i='"+k+"'>"+esc(b)+"</button>";});
+    h+="</div><div class='cheer'>"+(flash&&flash.msg||"")+"</div></div>";}
+  else if(g.type==="match"){var tot=g.pairs.length,dn=G.pos+Object.keys(G.matched).length;h=gameHead(G,dn,tot)+"<p style='color:var(--mute);margin:0 0 10px'>Koppints egy bal oldali, majd a hozzá illő jobb oldali kártyára.</p><div class='mgrid'><div class='mcol'>";
+    G.batch.forEach(function(p,k){h+="<button class='mi"+(G.matched[k]?" done":"")+(G.sel===k?" sel":"")+"' data-a='ml' data-i='"+k+"'"+(G.matched[k]?" disabled":"")+">"+esc(p[0])+"</button>";});
+    h+="</div><div class='mcol'>";
+    G.rights.forEach(function(k){h+="<button class='mi"+(G.matched[k]?" done":"")+(flash===k?" bad":"")+"' data-a='mr' data-i='"+k+"'"+(G.matched[k]?" disabled":"")+">"+esc(G.batch[k][1])+"</button>";});
+    h+="</div></div><div class='cheer' id='ch'></div></div>";}
+  else{h=gameHead(G,G.next,g.items.length)+"<p style='color:var(--mute);margin:0 0 10px'>Koppints arra, ami a következő!</p><ol class='olist'>";
+    for(var k=0;k<G.next;k++)h+="<li>"+esc(g.items[k])+"</li>";
+    h+="</ol><div class='opts'>";G.left.forEach(function(k){h+="<button class='opt' data-a='ord' data-i='"+k+"'>"+esc(g.items[k])+"</button>";});h+="</div></div>";}
+  app.innerHTML=h;}
+function shake(el){if(!el)return;el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");}
+function gameDone(){var G=V.G,stars=G.err<=1?3:G.err<=4?2:1,t=stv(G.s.id);t.games[G.gi]=1;save();
+  result(stars,(G.err===0?"Hibátlan":"Kész")+nm()+"!",G.err+" hiba. "+(G.err?"Próbáld újra hibátlanul!":"Ez nagyon ment!"),"again-g");}
+function onBin(k){var G=V.G,it=G.queue[0];if(G.lock)return;G.lock=true;
+  if(k===it[1]){G.done++;renderGame({pick:k,msg:praise()});setTimeout(function(){G.lock=false;if(V.G!==G)return;G.queue.shift();if(!G.queue.length)gameDone();else renderGame();},650);}
+  else{G.err++;renderGame({pick:k,msg:"A helyes: "+esc(G.g.bins[it[1]])});shake(document.getElementById("itm"));
+    setTimeout(function(){G.lock=false;if(V.G!==G)return;var x=G.queue.shift();G.queue.splice(Math.min(3,G.queue.length),0,x);renderGame();},1500);}
+}
+function onMatch(side,k){var G=V.G;
+  if(side==="l"){G.sel=k;renderGame();return;}
+  if(G.sel<0){shake(document.querySelector("[data-a=mr][data-i='"+k+"']"));return;}
+  if(G.sel===k){G.matched[k]=1;G.sel=-1;
+    if(Object.keys(G.matched).length===G.batch.length){G.pos+=G.batch.length;if(G.pos>=G.g.pairs.length){gameDone();return;}loadBatch(G);}
+    renderGame();var ch=document.getElementById("ch");if(ch)ch.textContent=praise();}
+  else{G.err++;renderGame(k);shake(document.querySelector("[data-a=mr][data-i='"+k+"']"));}
+}
+function onOrder(k,el){var G=V.G;if(k===G.next){G.left.splice(G.left.indexOf(k),1);G.next++;if(G.next>=G.g.items.length){gameDone();return;}renderGame();}else{G.err++;shake(el);el.classList.add("bad");setTimeout(function(){el.classList.remove("bad");},500);}}
+
+/* ============ VEZÉRLÉS ============ */
+function render(){if(V.view==="home")renderHome();else if(V.view==="station")renderStation();window.scrollTo(0,0);}
+function go(v){V=v;render();}
+function askName(){var m=document.createElement("div");m.className="modal";
+  m.innerHTML="<div class='card'><h3>Hogy hívnak?</h3><p>A neveddel fogunk dicsérni.</p><input id='nm' maxlength='20' autocomplete='off' value='"+esc(D.name)+"'><button class='btn big' data-a='setname'>Kezdjük!</button></div>";
+  document.body.appendChild(m);}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-a]"):null;
+  if(!b){var kb=e.target.closest?e.target.closest(".hide .card b"):null;if(kb)kb.classList.toggle("shown");return;}
+  var a=b.getAttribute("data-a"),i=parseInt(b.getAttribute("data-i"),10);
+  if(a==="home")go({view:"home"});
+  else if(a==="open")go({view:"station",id:b.getAttribute("data-id"),tab:b.getAttribute("data-id")==="fin"?"play":"learn"});
+  else if(a==="tab"){V.tab=b.getAttribute("data-t");render();}
+  else if(a==="hide"){V.hide=!V.hide;render();}
+  else if(a==="game"){var s=stationById(V.id);V.last={s:s,gi:i};startGame(s,i);}
+  else if(a==="quiz"){var st=stationById(V.id);var qs=st.id==="fin"?shuf(ALLQ).slice(0,20):st.quiz;startQuiz(qs,{title:st.id==="fin"?"Nagy próba":st.title+" – próba",sid:st.id,back:{view:"station",id:st.id,tab:st.id==="fin"?"play":"quiz"}});}
+  else if(a==="missq"){var ml=missList();if(ml.length)startQuiz(ml,{title:"A nehéz kérdéseim",back:{view:"home"}});}
+  else if(a==="ans")answer(i);
+  else if(a==="nextq")nextQ();
+  else if(a==="leave"){var bk=V.back||{view:"home"};go(bk);}
+  else if(a==="again"){
+    if(V.again==="again-g"&&V.G){var G=V.G;startGame(G.s,G.gi);}
+    else if(V.Q){var m=V.Q.meta;if(m.game)startGame(m.game.s,m.game.gi);else{var qs2=m.sid==="fin"?shuf(ALLQ).slice(0,20):m.sid?stationById(m.sid).quiz:missList();if(qs2.length)startQuiz(qs2,m);else go({view:"home"});}}}
+  else if(a==="bin")onBin(i);
+  else if(a==="ml")onMatch("l",i);
+  else if(a==="mr")onMatch("r",i);
+  else if(a==="ord")onOrder(i,b);
+  else if(a==="rename")askName();
+  else if(a==="setname"){var inp=document.getElementById("nm");D.name=(inp&&inp.value||"").trim().slice(0,20);save();try{if(D.name)localStorage.setItem("learnings-name",D.name)}catch(e){};var md=document.querySelector(".modal");if(md)md.parentNode.removeChild(md);render();}
+});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="nm"){var bt=document.querySelector("[data-a=setname]");if(bt)bt.click();}});
+render();
+if(!D.name)askName();
+}
+</script>
+</body>
+</html>
