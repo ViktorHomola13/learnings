@@ -6,6 +6,7 @@ Gyakorló oldalak böngészőben, belépés nélkül. A kezdőoldal a gyökér `
 |---|---|
 | Angol | `angol/rendhagyo-igek/` |
 | Irodalom | `irodalom/mesek/` |
+| Matek | `matek/mertekegysegek/` |
 | Töri | `tori/ancient-times/` |
 | CC (célnyelvi civilizáció) | `cc/britain/` |
 

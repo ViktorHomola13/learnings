@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f7a3e">
+<title>Mértékegység-átváltás</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#14211a;--mut:#4d6352;--soft:#f0f6f1;--line:#d3e2d6;--band:#2f7a3e;--btn:#2f7a3e;--ok:#1d8f45;--bad:#c92a62;--yel:#ffe14d;--okbg:#e3f3e8;--badbg:#f9e6ec;--hl:#fff6c7}
+@supports (color:light-dark(#000,#fff)){
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1711);--ink:light-dark(#14211a,#e8f1ea);--mut:light-dark(#4d6352,#9fb5a4);--soft:light-dark(#f0f6f1,#15231a);--line:light-dark(#d3e2d6,#2a3d2e);--band:light-dark(#2f7a3e,#163a1f);--btn:light-dark(#2f7a3e,#3f9a51);--ok:light-dark(#1d8f45,#4cc777);--bad:light-dark(#c92a62,#ff7aa6);--okbg:light-dark(#e3f3e8,#173a25);--badbg:light-dark(#f9e6ec,#3f1f29);--hl:light-dark(#fff6c7,#3a3412)}
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.band{background:var(--band);color:#fff;padding:16px max(4vw,16px) 18px}
+.band>div{max-width:760px;margin:0 auto}
+.band a{color:#fff;opacity:.85;font-weight:800;font-size:15px;text-decoration:none}
+.band h1{font-size:clamp(26px,6vw,38px);margin-top:4px}
+.hi{font-weight:700;opacity:.9;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.card h3{font-size:21px;margin-bottom:6px}
+.card p{margin:6px 0}
+.card ul{margin:6px 0;padding-left:20px}
+.card li{margin:3px 0}
+.note{color:var(--mut);font-size:15px;margin:0 0 12px}
+.topics{display:grid;gap:12px}
+.tp{display:flex;gap:14px;align-items:center;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-height:80px;width:100%}
+.tp:hover{border-color:var(--btn)}
+.emo{font-size:32px;width:54px;height:54px;flex:0 0 auto;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.tp h3{font-size:21px}
+.tp small{display:block;color:var(--mut);font-size:14px}
+.stars{color:#e3a51c;letter-spacing:1px;white-space:nowrap;font-size:16px}
+.stars .off{color:var(--line)}
+.go{margin-left:auto;font-size:24px;color:var(--mut)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{width:44px;height:44px;border-radius:50%;background:var(--soft);border:1px solid var(--line);font-size:24px;font-weight:800;flex:none;line-height:1}
+.top h2{font-size:clamp(22px,5vw,30px)}
+.tabs{display:flex;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:16px}
+.tabs button{flex:1;padding:8px 4px;border-radius:12px;font-weight:800;min-height:46px;font-size:15px}
+.tabs button.on{background:var(--btn);color:#fff}
+.ladder{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;margin:10px 0 4px}
+.u{background:var(--bg);border:2px solid var(--btn);border-radius:12px;padding:6px 10px;text-align:center;min-width:56px}
+.u b{display:block;font:600 22px/1.1 Fredoka,sans-serif;color:var(--btn)}
+.u small{font-size:11px;color:var(--mut)}
+.ar{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:13px;color:var(--bad);padding:0 2px}
+.ar i{font-style:normal;font-size:18px;line-height:1;color:var(--mut)}
+.dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dir div{border-radius:12px;padding:10px 12px;font-size:15px}
+.dir .m{background:var(--okbg)}
+.dir .d{background:var(--hl)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mut)}
+.k{color:var(--bad);font-weight:800}
+.ex{background:var(--bg);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700}
+.list{display:grid;gap:10px}
+.lv{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:64px;width:100%}
+.lv small{display:block;color:var(--mut);font-size:14px}
+.b{display:inline-flex;align-items:center;justify-content:center;border-radius:14px;font:800 18px Nunito,sans-serif;min-height:54px;padding:0 22px;background:var(--btn);color:#fff}
+.b.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.b.wide{width:100%}
+.play{max-width:620px;margin:0 auto}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);font-weight:800;margin-bottom:14px}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .4s}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--yel);color:#14211a;margin-bottom:8px}
+.tag.again{background:#ffa3c0}
+.q{font:600 clamp(22px,5.5vw,28px)/1.25 Fredoka,sans-serif;margin:4px 0 16px;overflow-wrap:anywhere}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:600 clamp(26px,7vw,38px)/1.2 Fredoka,sans-serif;margin:8px 0 16px}
+.eq .ans{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.eq input{width:6em;max-width:100%;font:700 26px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:56px;text-align:right}
+.eq input.ok{border-color:var(--ok);background:var(--okbg)}
+.eq input.bad{border-color:var(--bad);background:var(--badbg)}
+.opts{display:grid;gap:10px}
+.opts.cmp{grid-template-columns:repeat(3,1fr)}
+.opt{text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:56px;font-weight:700}
+.opts.cmp .opt{text-align:center;font:600 34px Fredoka,sans-serif;padding:8px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-weight:700}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg)}
+.fb.bad strong{color:var(--bad)}
+.fb p{margin:6px 0 0;font-weight:400;color:var(--ink)}
+.fb .chain{font-weight:800;color:var(--ink)}
+.warn{color:var(--bad);font-weight:800;font-size:15px;margin-top:8px}
+.res{text-align:center;padding:24px 10px}
+.res .big{font-size:52px;color:#e3a51c;letter-spacing:4px}
+.res .big .off{color:var(--line)}
+.res h2{font-size:30px;margin:8px 0}
+.res p{color:var(--mut)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:420px){.dir{grid-template-columns:1fr}.tabs button{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="band"><div><a href="../../">← Főoldal</a><h1>Mértékegység-átváltás</h1><div class="hi" id="hi"></div></div></header>
+<main id="app"></main>
+<script>
+{
+/* ============ MÉRTÉKEGYSÉGEK ============ */
+/* e = hányszorosa (10 hatványa) a legkisebb egységnek */
+const T={
+ mass:{title:"Tömeg",emo:"⚖️",sub:"t, q, kg, dkg, g, mg",u:[["t",9,"tonna"],["q",8,"mázsa"],["kg",6,"kilogramm"],["dkg",4,"dekagramm"],["g",3,"gramm"],["mg",0,"milligramm"]]},
+ len:{title:"Hosszúság (távolság)",emo:"📏",sub:"km, m, dm, cm, mm",u:[["km",6,"kilométer"],["m",3,"méter"],["dm",2,"deciméter"],["cm",1,"centiméter"],["mm",0,"milliméter"]]},
+ vol:{title:"Űrtartalom",emo:"🥛",sub:"hl, l, dl, cl, ml",u:[["hl",5,"hektoliter"],["l",3,"liter"],["dl",2,"deciliter"],["cl",1,"centiliter"],["ml",0,"milliliter"]]}
+};
+T.area={title:"Terület",emo:"🟩",sub:"km², ha, a, m², dm², cm², mm²",u:[["km²",12,"négyzetkilométer"],["ha",10,"hektár"],["a",8,"ár"],["m²",6,"négyzetméter"],["dm²",4,"négyzetdeciméter"],["cm²",2,"négyzetcentiméter"],["mm²",0,"négyzetmilliméter"]]};
+const TOPICS=["mass","len","area","vol"];
+const LEVELS=[["1","Egész számok","Pl. 3 kg = ? dkg"],["2","Tizedes törtek","Pl. 250 g = ? kg"],["3","Összetett és összehasonlítás","Pl. 2 m 5 cm = ? cm, 1,5 l ◯ 15 dl"]];
+
+/* ============ ELMÉLET (szabályok) ============ */
+function ladder(t){let h="<div class='ladder'>";T[t].u.forEach((u,i,a)=>{if(i){const d=a[i-1][1]-u[1];h+="<div class='ar'><span>×"+grp(String(10**d))+"</span><i>→</i></div>"}h+="<div class='u'><b>"+u[0]+"</b><small>"+u[2]+"</small></div>"});return h+"</div>"}
+const dir=(big,small,f,n)=>"<div class='dir'><div class='m'><b>→ Nagyobbról kisebbre:</b> <span class='k'>szorzunk</span>. A szám nagyobb lesz.<br>3 "+big+" = 3 × "+f+" = "+n+" "+small+"</div><div class='d'><b>← Kisebbről nagyobbra:</b> <span class='k'>osztunk</span>. A szám kisebb lesz.<br>"+n+" "+small+" = "+n+" ÷ "+f+" = 3 "+big+"</div></div>";
+const RULES={
+ mass:"<div class='card'><h3>A tömeg mértékegységei</h3><p>A nyilak mutatják, mennyivel kell szorozni, ha egy lépcsőfokot jobbra lépsz.</p>"+ladder("mass")+dir("kg","g","1000","3000")+"</div>"+
+  "<div class='card'><h3>Ezeket tudd fejből!</h3><ul><li>1 t = <span class='k'>10 q</span> = <span class='k'>1000 kg</span></li><li>1 q = <span class='k'>100 kg</span> (q = mázsa)</li><li>1 kg = <span class='k'>100 dkg</span> = <span class='k'>1000 g</span></li><li>1 dkg = <span class='k'>10 g</span></li><li>1 g = <span class='k'>1000 mg</span></li></ul></div>"+
+  "<div class='card'><h3>Mit mivel mérünk?</h3><table><tr><th>egység</th><th>példa</th></tr><tr><td>t</td><td>teherautó rakománya, elefánt</td></tr><tr><td>q</td><td>egy zsák krumpli, termés</td></tr><tr><td>kg</td><td>ember, liszt, dinnye</td></tr><tr><td>dkg</td><td>felvágott, sajt a boltban</td></tr><tr><td>g</td><td>csoki, vaj, levél</td></tr><tr><td>mg</td><td>gyógyszer hatóanyaga</td></tr></table></div>"+
+  "<div class='card'><h3>Példák</h3><div class='ex'>2 kg = 2 × 100 = 200 dkg</div><div class='ex'>450 g = 450 ÷ 10 = 45 dkg</div><div class='ex'>2,5 kg = 2,5 × 1000 = 2500 g</div><div class='ex'>3 kg 20 dkg = 300 dkg + 20 dkg = 320 dkg</div></div>",
+ len:"<div class='card'><h3>A hosszúság mértékegységei</h3><p>A nyilak mutatják, mennyivel kell szorozni, ha egy lépcsőfokot jobbra lépsz.</p>"+ladder("len")+dir("m","cm","100","300")+"</div>"+
+  "<div class='card'><h3>Ezeket tudd fejből!</h3><ul><li>1 km = <span class='k'>1000 m</span></li><li>1 m = <span class='k'>10 dm</span> = <span class='k'>100 cm</span> = <span class='k'>1000 mm</span></li><li>1 dm = <span class='k'>10 cm</span> = <span class='k'>100 mm</span></li><li>1 cm = <span class='k'>10 mm</span></li></ul><p><b>Figyelj!</b> Méter és kilométer között nincs „dekaméter”, „hektométer” a mindennapokban, ezért ott egyből <span class='k'>×1000</span> a lépés.</p></div>"+
+  "<div class='card'><h3>Mit mivel mérünk?</h3><table><tr><th>egység</th><th>példa</th></tr><tr><td>km</td><td>két város távolsága, futóverseny</td></tr><tr><td>m</td><td>szoba hossza, ház magassága</td></tr><tr><td>dm</td><td>tankönyv szélessége</td></tr><tr><td>cm</td><td>ceruza hossza, a magasságod</td></tr><tr><td>mm</td><td>érme vastagsága, hangya</td></tr></table></div>"+
+  "<div class='card'><h3>Példák</h3><div class='ex'>4 m = 4 × 100 = 400 cm</div><div class='ex'>350 cm = 350 ÷ 100 = 3,5 m</div><div class='ex'>1,2 km = 1,2 × 1000 = 1200 m</div><div class='ex'>2 m 5 cm = 200 cm + 5 cm = 205 cm</div></div>",
+ area:"<div class='card'><h3>A terület mértékegységei</h3><p>A nyilak mutatják, mennyivel kell szorozni, ha egy lépcsőfokot jobbra lépsz.</p>"+ladder("area")+dir("m²","dm²","100","300")+"</div>"+
+  "<div class='card'><h3>Miért ×100 minden lépés?</h3><p>Egy 1 m × 1 m-es négyzet <b>hossza</b> és <b>szélessége</b> is 10 dm, ezért 10 × 10 = <span class='k'>100</span> darab 1 dm²-es kis négyzet fér bele.</p><p>A hosszúságnál ×10 egy lépés, a területnél <span class='k'>×100</span>, mert két irányban is ×10.</p></div>"+
+  "<div class='card'><h3>Ezeket tudd fejből!</h3><ul><li>1 km² = <span class='k'>100 ha</span></li><li>1 ha = <span class='k'>100 a</span> = <span class='k'>10 000 m²</span> (ha = hektár)</li><li>1 a = <span class='k'>100 m²</span> (a = ár)</li><li>1 m² = <span class='k'>100 dm²</span> = <span class='k'>10 000 cm²</span></li><li>1 dm² = <span class='k'>100 cm²</span></li><li>1 cm² = <span class='k'>100 mm²</span></li></ul></div>"+
+  "<div class='card'><h3>Mit mivel mérünk?</h3><table><tr><th>egység</th><th>példa</th></tr><tr><td>km²</td><td>ország, megye, nagy tó</td></tr><tr><td>ha</td><td>szántóföld, erdő</td></tr><tr><td>a</td><td>kert, telek</td></tr><tr><td>m²</td><td>lakás, szoba, osztályterem</td></tr><tr><td>dm²</td><td>füzetlap, tálca</td></tr><tr><td>cm²</td><td>bélyeg, radír lapja</td></tr><tr><td>mm²</td><td>gombostű feje</td></tr></table></div>"+
+  "<div class='card'><h3>Példák</h3><div class='ex'>5 m² = 5 × 100 = 500 dm²</div><div class='ex'>350 m² = 350 ÷ 100 = 3,5 a</div><div class='ex'>2 ha = 2 × 10 000 = 20 000 m²</div><div class='ex'>3 m² 25 dm² = 300 dm² + 25 dm² = 325 dm²</div></div>",
+ vol:"<div class='card'><h3>Az űrtartalom mértékegységei</h3><p>A nyilak mutatják, mennyivel kell szorozni, ha egy lépcsőfokot jobbra lépsz.</p>"+ladder("vol")+dir("l","dl","10","30")+"</div>"+
+  "<div class='card'><h3>Ezeket tudd fejből!</h3><ul><li>1 hl = <span class='k'>100 l</span></li><li>1 l = <span class='k'>10 dl</span> = <span class='k'>100 cl</span> = <span class='k'>1000 ml</span></li><li>1 dl = <span class='k'>10 cl</span> = <span class='k'>100 ml</span></li><li>1 cl = <span class='k'>10 ml</span></li></ul><p><b>Jó tudni:</b> 1 dm³ = <span class='k'>1 l</span>, és 1 cm³ = <span class='k'>1 ml</span>.</p></div>"+
+  "<div class='card'><h3>Mit mivel mérünk?</h3><table><tr><th>egység</th><th>példa</th></tr><tr><td>hl</td><td>hordó bor, medence vize</td></tr><tr><td>l</td><td>vödör, üdítős palack</td></tr><tr><td>dl</td><td>egy pohár tej</td></tr><tr><td>cl</td><td>kis üveg szörp, koktél</td></tr><tr><td>ml</td><td>orvosság kanállal, szemcsepp</td></tr></table></div>"+
+  "<div class='card'><h3>Példák</h3><div class='ex'>3 l = 3 × 10 = 30 dl</div><div class='ex'>250 ml = 250 ÷ 1000 = 0,25 l</div><div class='ex'>1,5 hl = 1,5 × 100 = 150 l</div><div class='ex'>2 l 3 dl = 20 dl + 3 dl = 23 dl</div></div>"
+};
+const COMMON="<div class='card'><h3>Az előtagok jelentése</h3><table><tr><th>előtag</th><th>jelentése</th><th>példa</th></tr><tr><td>kilo- (k)</td><td>ezerszeres</td><td>1 km = 1000 m</td></tr><tr><td>hekto- (h)</td><td>százszoros</td><td>1 hl = 100 l</td></tr><tr><td>deka- (dk)</td><td>tízszeres</td><td>1 dkg = 10 g</td></tr><tr><td>deci- (d)</td><td>tized rész</td><td>1 dl = 1/10 l</td></tr><tr><td>centi- (c)</td><td>század rész</td><td>1 cm = 1/100 m</td></tr><tr><td>milli- (m)</td><td>ezred rész</td><td>1 mm = 1/1000 m</td></tr></table></div>"+
+ "<div class='card'><h3>Trükk: tologasd a tizedesvesszőt!</h3><ul><li>×10: <span class='k'>1</span> hellyel jobbra, ×100: <span class='k'>2</span> hellyel, ×1000: <span class='k'>3</span> hellyel jobbra.</li><li>÷10, ÷100, ÷1000: ugyanennyi hellyel <span class='k'>balra</span>.</li><li>Ha elfogy a szám, írj hozzá nullát: 2,5 × 1000 = 2500, és 25 ÷ 1000 = 0,025.</li></ul></div>"+
+ "<div class='card'><h3>Összetett mennyiség és összehasonlítás</h3><ul><li><b>Összetett</b> (pl. 3 kg 25 dkg): írd át mindkét részt <span class='k'>ugyanarra az egységre</span>, majd add össze: 300 dkg + 25 dkg = 325 dkg.</li><li><b>Összehasonlítás</b> (pl. 1,5 kg ◯ 1400 g): előbb váltsd át <span class='k'>azonos egységre</span>: 1500 g &gt; 1400 g.</li></ul></div>";
+
+/* ============ ELMÉLETI KÉRDÉSEK ============ */
+const TH={
+ mass:[["1 kg = ? dkg","100",["10","1000","50"]],["1 dkg = ? g","10",["100","1000","1"]],["1 kg = ? g","1000",["100","10","10 000"]],["1 t = ? kg","1000",["100","10","10 000"]],["1 q (mázsa) = ? kg","100",["10","1000","50"]],["1 g = ? mg","1000",["10","100","1"]],["1 t = ? q","10",["100","1000","5"]],
+  ["Mivel mérjük egy teherautó rakományát?","tonnával (t)",["grammal (g)","dekagrammal (dkg)","milligrammal (mg)"]],["Melyik egységben kérünk felvágottat a boltban?","dekagrammban (dkg)",["tonnában (t)","mázsában (q)","milligrammban (mg)"]],["Mivel mérik egy gyógyszer hatóanyagát?","milligrammal (mg)",["kilogrammal (kg)","mázsával (q)","tonnával (t)"]],
+  ["Melyik a legnehezebb?","1 t",["9 q","990 kg","99 999 g"]],["Ha kg-ból g-ba váltunk, mit csinálunk?","1000-rel szorzunk",["1000-rel osztunk","100-zal szorzunk","10-zel osztunk"]],["Ha g-ból kg-ba váltunk, a szám…","kisebb lesz",["nagyobb lesz","ugyanaz marad","kétszeres lesz"]]],
+ len:[["1 m = ? cm","100",["10","1000","50"]],["1 km = ? m","1000",["100","10","10 000"]],["1 m = ? dm","10",["100","1000","1"]],["1 cm = ? mm","10",["100","1","1000"]],["1 m = ? mm","1000",["100","10","10 000"]],["1 dm = ? cm","10",["100","1","1000"]],
+  ["Mit jelent a „centi” előtag?","század rész",["tized rész","ezred rész","százszoros"]],["Mit jelent a „milli” előtag?","ezred rész",["század rész","tized rész","ezerszeres"]],["Mit jelent a „kilo” előtag?","ezerszeres",["százszoros","tízszeres","ezred rész"]],
+  ["Mivel mérjük két város távolságát?","kilométerrel (km)",["centiméterrel (cm)","milliméterrel (mm)","deciméterrel (dm)"]],["Mivel mérjük egy érme vastagságát?","milliméterrel (mm)",["kilométerrel (km)","méterrel (m)","deciméterrel (dm)"]],
+  ["Melyik a leghosszabb?","1 km",["999 m","9000 dm","99 999 cm"]],["Ha cm-ből m-be váltunk, mit csinálunk?","100-zal osztunk",["100-zal szorzunk","10-zel osztunk","1000-rel osztunk"]]],
+ area:[["1 m² = ? dm²","100",["10","1000","10 000"]],["1 dm² = ? cm²","100",["10","1000","50"]],["1 cm² = ? mm²","100",["10","1000","1"]],["1 m² = ? cm²","10 000",["100","1000","100 000"]],["1 a (ár) = ? m²","100",["10","1000","10 000"]],["1 ha (hektár) = ? a","100",["10","1000","50"]],["1 ha = ? m²","10 000",["100","1000","1 000 000"]],["1 km² = ? ha","100",["10","1000","10 000"]],
+  ["A területnél egy lépés a mértékegység-lépcsőn hányszoros?","100-szoros",["10-szeres","1000-szeres","2-szeres"]],["Miért ×100 egy lépés a területnél?","Mert a hossz és a szélesség is ×10",["Mert a négyzetnek 4 oldala van","Mert így könnyebb számolni","Mert a terület mindig nagy szám"]],
+  ["Mivel mérjük egy ország területét?","négyzetkilométerrel (km²)",["négyzetméterrel (m²)","árral (a)","négyzetcentiméterrel (cm²)"]],["Mivel mérjük egy szántóföld területét?","hektárral (ha)",["négyzetmilliméterrel (mm²)","négyzetcentiméterrel (cm²)","négyzetdeciméterrel (dm²)"]],["Mivel mérjük egy lakás alapterületét?","négyzetméterrel (m²)",["négyzetkilométerrel (km²)","hektárral (ha)","négyzetmilliméterrel (mm²)"]],["Mivel mérjük egy bélyeg területét?","négyzetcentiméterrel (cm²)",["hektárral (ha)","árral (a)","négyzetméterrel (m²)"]],
+  ["Melyik a legnagyobb terület?","1 ha",["99 a","9000 m²","99 m²"]],["Ha m²-ből dm²-be váltunk, mit csinálunk?","100-zal szorzunk",["10-zel szorzunk","100-zal osztunk","1000-rel szorzunk"]]],
+ vol:[["1 l = ? dl","10",["100","1000","5"]],["1 l = ? ml","1000",["100","10","10 000"]],["1 dl = ? ml","100",["10","1000","1"]],["1 hl = ? l","100",["10","1000","50"]],["1 l = ? cl","100",["10","1000","50"]],["1 cl = ? ml","10",["100","1","1000"]],
+  ["Mit jelent a „hekto” előtag?","százszoros",["tízszeres","ezerszeres","század rész"]],["Mit jelent a „deci” előtag?","tized rész",["század rész","tízszeres","ezred rész"]],
+  ["Mivel mérjük egy pohár tej mennyiségét?","deciliterrel (dl)",["hektoliterrel (hl)","kilométerrel (km)","kilogrammal (kg)"]],["Mivel mérjük egy nagy hordó bor mennyiségét?","hektoliterrel (hl)",["milliliterrel (ml)","centiliterrel (cl)","deciliterrel (dl)"]],
+  ["Mennyi 1 dm³?","1 liter",["1 deciliter","1 milliliter","10 liter"]],["Melyik a legtöbb?","1 l",["9 dl","90 cl","999 ml"]],["Ha ml-ből l-be váltunk, mit csinálunk?","1000-rel osztunk",["1000-rel szorzunk","10-zel osztunk","100-zal szorzunk"]]]
+};
+
+/* ============ SZÁMOK (pontos tizedes alak, kerekítési hiba nélkül) ============ */
+/* fmt(m,k): m egész × 10^k, kanonikus alakban, ponttal */
+function fmt(m,k){let s=String(m);if(k>=0){if(m!==0)s+="0".repeat(k)}else{const n=-k;if(s.length<=n)s="0".repeat(n-s.length+1)+s;s=s.slice(0,s.length-n)+"."+s.slice(s.length-n)}return canon(s)}
+function canon(s){let [a,b=""]=s.split(".");a=a.replace(/^0+(?=\d)/,"");b=b.replace(/0+$/,"");return b?a+"."+b:a}
+function grp(intStr){return intStr.length>4?intStr.replace(/\B(?=(\d{3})+(?!\d))/g," "):intStr}
+function disp(c){let [a,b]=c.split(".");return grp(a)+(b?","+b:"")}
+function parseIn(s){s=s.replace(/[\s  ]/g,"").replace(",",".");if(!/^(\d+\.?\d*|\.\d+)$/.test(s))return null;if(s.startsWith("."))s="0"+s;return canon(s)}
+function decs(c){return (c.split(".")[1]||"").length}
+function ints(c){return c.split(".")[0].length}
+
+/* ============ FELADATGENERÁLÁS ============ */
+const R=n=>Math.floor(Math.random()*n), pick=a=>a[R(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function chain(t,from,to){const U=T[t].u,i=U.findIndex(u=>u[0]===from),j=U.findIndex(u=>u[0]===to);
+  const op=i<j?"×":"÷",step=i<j?1:-1;let s=from;for(let k=i;k!==j;k+=step){const a=U[k],b=U[k+step];s+=" →("+op+grp(String(10**Math.abs(a[1]-b[1])))+")→ "+b[0]}return s}
+function convExpl(t,v,from,to,ans){const U=T[t].u,ef=U.find(u=>u[0]===from)[1],et=U.find(u=>u[0]===to)[1],d=Math.abs(ef-et),f=grp(String(10**d));
+  const big=ef>et?from:to,small=ef>et?to:from,mul=ef>et;
+  return "<p>1 "+big+" = "+f+" "+small+". "+(mul?"Nagyobbról kisebbre: <b>szorzunk</b>.":"Kisebbről nagyobbra: <b>osztunk</b>.")+"</p><p class='chain'>"+chain(t,from,to)+"</p><p>"+disp(v)+" "+(mul?"×":"÷")+" "+f+" = <b>"+disp(ans)+"</b></p>"}
+function pairDiff(t,maxD,minD){const U=T[t].u;let i,j,d;do{i=R(U.length);j=R(U.length);d=Math.abs(U[i][1]-U[j][1])}while(i===j||d>maxD||d<(minD||1));return [U[i],U[j]]}
+function genL1(t){const [a,b]=pairDiff(t,3);const d=Math.abs(a[1]-b[1]);let v,ans;
+  if(a[1]>b[1]){v=String(1+R(d>=3?12:30));ans=fmt(+v,d)}else{const k=1+R(d>=3?9:20);v=fmt(k,d);ans=String(k)}
+  return {k:"num",pre:disp(v)+" "+a[0]+" =",unit:b[0],ans,expl:convExpl(t,v,a[0],b[0],ans)}}
+function genL2(t){for(let n=0;n<300;n++){const [a,b]=pairDiff(t,4);let m=2+R(98);if(m%10===0)m+=1+R(8);const kb=R(a[1]+2);
+  const v=fmt(m,kb-a[1]),ans=fmt(m,kb-b[1]);
+  if(decs(v)>3||decs(ans)>3||ints(v)>5||ints(ans)>6)continue;if(!v.includes(".")&&!ans.includes("."))continue;
+  return {k:"num",pre:disp(v)+" "+a[0]+" =",unit:b[0],ans,expl:convExpl(t,v,a[0],b[0],ans)}}return genL1(t)}
+function genCompound(t){const U=T[t].u;let i=R(U.length-1);const a=U[i],b=U[i+1],r=10**(a[1]-b[1]);
+  let c=b;if(i+2<U.length&&Math.random()<.4&&a[1]-U[i+2][1]<=4)c=U[i+2];
+  const x=1+R(9),y=1+R(r-1),f1=10**(a[1]-c[1]),f2=10**(b[1]-c[1]),ans=String(x*f1+y*f2);
+  const p1=x*f1,p2=y*f2;
+  return {k:"num",pre:x+" "+a[0]+" "+y+" "+b[0]+" =",unit:c[0],ans,
+    expl:"<p>Írd át mindkét részt "+c[0]+"-ra/re, majd add össze:</p><p>"+x+" "+a[0]+" = "+disp(String(p1))+" "+c[0]+(b!==c?", "+y+" "+b[0]+" = "+disp(String(p2))+" "+c[0]:"")+"</p><p>"+disp(String(p1))+" + "+disp(String(p2))+" = <b>"+disp(ans)+"</b></p>"}}
+function genCmp(t){for(let n=0;n<300;n++){const [a,b]=pairDiff(t,3);let m=2+R(98);const kb=R(a[1]+2);const rel=R(3);
+  let m2=rel===0?m:rel===1?m+1+R(3):m-1-R(Math.min(3,m-1));if(m2<1)continue;
+  const v1=fmt(m,kb-a[1]),v2=fmt(m2,kb-b[1]);if(decs(v1)>2||decs(v2)>2||ints(v1)>5||ints(v2)>5)continue;
+  const small=a[1]<b[1]?a:b,w1=fmt(m,kb-small[1]),w2=fmt(m2,kb-small[1]);const sign=m===m2?"=":m>m2?">":"<";
+  return {k:"cmp",q:disp(v1)+" "+a[0]+" ◯ "+disp(v2)+" "+b[0],a:sign,
+    expl:"<p>Váltsd át mindkettőt "+small[0]+"-ra/re:</p><p>"+disp(w1)+" "+small[0]+" "+sign+" "+disp(w2)+" "+small[0]+"</p>"}}return genL1(t)}
+function gen(t,l){if(l==="1")return genL1(t);if(l==="2")return genL2(t);return Math.random()<.5?genCompound(t):genCmp(t)}
+function thTask(row){return {k:"mc",q:row[0],a:row[1],opts:shuf([row[1],...row[2]])}}
+
+/* ============ ÁLLAPOT ============ */
+const KEY="mertekegyseg1";let D={best:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.best)D=o}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const name=()=>{try{return (localStorage.getItem("learnings-name")||"").trim()}catch(e){return ""}};
+const nm=()=>name()?", "+esc(name()):"";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stars=n=>{let s="";for(let i=0;i<3;i++)s+=i<n?"★":"<span class='off'>★</span>";return s};
+const best=k=>D.best[k]||0;
+const PRAISE=["Ügyes vagy","Szuper","Pontosan","Telitalálat","Nagyszerű","Így kell ezt"];
+
+const app=document.getElementById("app");
+let V={v:"home"};
+
+/* ============ NÉZETEK ============ */
+function renderHome(){
+  let h="<p class='note'>Válassz témát! Mindegyiknél van <b>szabály</b>, <b>elméleti teszt</b> és <b>gyakorlás</b>.</p><div class='topics'>";
+  TOPICS.forEach(t=>{const x=T[t],n=["th","1","2","3"].filter(m=>best(t+":"+m)).length;
+    h+="<button class='tp' data-a='topic' data-t='"+t+"'><span class='emo'>"+x.emo+"</span><span style='flex:1'><h3>"+x.title+"</h3><small>"+x.sub+"</small><small><b>"+n+" / 4</b> feladatsor kész</small></span><span class='go'>›</span></button>"});
+  h+="<button class='tp' data-a='mix'><span class='emo'>🏆</span><span style='flex:1'><h3>Nagy próba – vegyes</h3><small>15 feladat mind a négy témából, elmélet és gyakorlat</small><span class='stars'>"+stars(best("mix"))+"</span></span><span class='go'>›</span></button></div>";
+  h+="<div class='card' style='margin-top:16px'><h3>Hogyan működik?</h3><ul><li>Ha elrontasz egy feladatot, megmutatom a megoldás lépéseit.</li><li>A hibás feladat pár kérdés múlva visszajön, és kétszer kell eltalálnod.</li><li>Tizedesvesszőt és pontot is írhatsz: 0,25 vagy 0.25.</li></ul></div>";
+  app.innerHTML=h}
+function renderTopic(){const t=V.t,x=T[t],tab=V.tab||"rule";
+  let h="<div class='top'><button class='back' data-a='home' aria-label='Vissza'>‹</button><h2>"+x.emo+" "+x.title+"</h2></div><div class='tabs'>"+
+   [["rule","1. Szabály"],["th","2. Elmélet"],["pr","3. Gyakorlás"]].map(([k,l])=>"<button class='"+(tab===k?"on":"")+"' data-a='tab' data-k='"+k+"'>"+l+"</button>").join("")+"</div>";
+  if(tab==="rule")h+=RULES[t]+COMMON+"<button class='b wide' data-a='tab' data-k='th'>Jöhet az elméleti teszt ›</button>";
+  else if(tab==="th")h+="<div class='card'><h3>Elméleti teszt – "+TH[t].length+" kérdés</h3><p>Ellenőrizd, hogy tudod-e a szabályokat: mennyi 1 kg, mit jelent egy előtag, mit mivel mérünk.</p><p>Eddigi legjobb: <span class='stars'>"+stars(best(t+":th"))+"</span></p></div><button class='b wide' data-a='th'>Indulhat a teszt ›</button>";
+  else{h+="<div class='list'>"+LEVELS.map(([l,n,ex])=>"<button class='lv' data-a='pr' data-l='"+l+"'><span><b>"+l+". szint: "+n+"</b><small>"+ex+" · 10 feladat</small></span><span class='stars'>"+stars(best(t+":"+l))+"</span></button>").join("")+"</div>"}
+  app.innerHTML=h;window.scrollTo(0,0)}
+
+/* ============ FELADATSOR (ismétlő) ============ */
+function start(tasks,title,key,back){V={v:"run",S:{q:tasks.map(t=>({t,need:1,missed:false})),total:tasks.length,learned:0,err:0,streak:0,title,key,back,tasks}};next()}
+function next(){const S=V.S;if(!S.q.length){finish();return}S.cur=S.q.shift();S.done=false;S.fb="";S.val="";renderRun();
+  const inp=document.getElementById("inp");if(inp)setTimeout(()=>inp.focus({preventScroll:true}),30)}
+function renderRun(){const S=V.S,t=S.cur.t;
+  let h="<div class='play'><div class='top'><button class='back' data-a='leave' aria-label='Kilépés'>‹</button><h2>"+esc(S.title)+"</h2></div>"+
+   "<div class='prog'><span>"+S.learned+" / "+S.total+"</span><span class='bar'><i style='width:"+(S.learned/S.total*100)+"%'></i></span></div>";
+  if(S.cur.missed&&!S.done)h+="<span class='tag again'>Ez már volt – most figyelj!</span>";
+  if(t.k==="num"){const cls=S.done?(S.ok?"ok":"bad"):"";
+    h+="<div class='eq' id='eq'><span>"+t.pre+"</span><span class='ans'><input id='inp' inputmode='decimal' autocomplete='off' autocapitalize='off' spellcheck='false' aria-label='Válasz' value='"+esc(S.val)+"' class='"+cls+"'"+(S.done?" readonly":"")+"><span>"+t.unit+"</span></span></div>";
+    if(!S.done)h+="<button class='b wide' data-a='check'>Ellenőrzés</button><div class='warn' id='warn'></div>"}
+  else{h+="<div class='q'>"+(t.k==="cmp"?"Melyik jel kerül a ◯ helyére?<br>":"")+esc(t.q)+"</div><div class='opts"+(t.k==="cmp"?" cmp":"")+"'>";
+    const opts=t.k==="cmp"?["<","=",">"]:t.opts;
+    opts.forEach((o,i)=>{let c="";if(S.done){if(o===t.a)c=" ok";else if(o===S.pick)c=" bad"}h+="<button class='opt"+c+"' data-a='opt' data-i='"+i+"'"+(S.done?" disabled":"")+">"+esc(o)+"</button>"});h+="</div>"}
+  h+=S.fb+"</div>";app.innerHTML=h}
+function judge(ok,shown){const S=V.S,t=S.cur.t;S.done=true;S.ok=ok;
+  if(ok){S.streak++;S.cur.need--;if(S.cur.need>0)S.q.splice(Math.min(3,S.q.length),0,S.cur);else S.learned++;
+    const msg=S.streak%5===0?S.streak+" jó válasz egymás után"+nm()+"!":pick(PRAISE)+nm()+"!";
+    S.fb="<div class='fb ok'>"+msg+"</div>";renderRun();const cur=S.cur;setTimeout(()=>{if(V.S===S&&S.cur===cur&&S.done)next()},900)}
+  else{S.streak=0;S.err++;S.cur.missed=true;S.cur.need=2;S.q.splice(Math.min(3,S.q.length),0,S.cur);
+    S.fb="<div class='fb bad'><strong>Nem ez.</strong> A helyes válasz: <b>"+shown+"</b>"+(t.expl||"")+"</div><p><button class='b wide' data-a='next' id='nx'>Tovább ›</button></p>";renderRun();
+    const el=document.getElementById(t.k==="num"?"eq":"nx");if(el&&t.k==="num"){el.classList.add("shake")}const nx=document.getElementById("nx");if(nx)nx.focus({preventScroll:true})}}
+function check(){const S=V.S,t=S.cur.t,inp=document.getElementById("inp");if(!inp||S.done)return;
+  const raw=inp.value.trim();if(!raw)return;const p=parseIn(raw);
+  if(p===null){document.getElementById("warn").textContent="Csak számot írj be (pl. 2500 vagy 0,25).";return}
+  S.val=raw;judge(p===t.ans,disp(t.ans)+" "+t.unit)}
+function finish(){const S=V.S,st=S.err<=1?3:S.err<=4?2:1;if(st>best(S.key)){D.best[S.key]=st;save()}
+  V.last=S;
+  app.innerHTML="<div class='play res'><div class='big'>"+stars(st)+"</div><h2>"+(S.err===0?"Hibátlan"+nm()+"!":"Kész"+nm()+"!")+"</h2><p>"+S.total+" feladat, "+S.err+" hiba."+(S.err>1?" Próbáld újra kevesebb hibával!":"")+"</p><div class='row'><button class='b alt' data-a='again'>Újra</button><button class='b' data-a='leave'>Vissza</button></div></div>";window.scrollTo(0,0)}
+
+function runTh(t){start(shuf(TH[t]).map(thTask),T[t].title+" – elmélet",t+":th",{v:"topic",t,tab:"th"})}
+function runPr(t,l){const a=[];for(let i=0;i<10;i++)a.push(gen(t,l));start(a,T[t].title+" – "+l+". szint",t+":"+l,{v:"topic",t,tab:"pr"})}
+function runMix(){const a=[];for(let i=0;i<5;i++){const t=pick(TOPICS);a.push(thTask(pick(TH[t])))}for(let i=0;i<10;i++)a.push(gen(pick(TOPICS),pick(["1","2","3","3"])));start(shuf(a),"Nagy próba","mix",{v:"home"})}
+
+/* ============ VEZÉRLÉS ============ */
+function render(){document.getElementById("hi").textContent=name()?"Szia, "+name()+"! Tömeg, hosszúság, terület, űrtartalom":"Tömeg, hosszúság, terület, űrtartalom";
+  if(V.v==="home")renderHome();else if(V.v==="topic")renderTopic();window.scrollTo(0,0)}
+function go(v){V=v;render()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="home")go({v:"home"});
+  else if(a==="topic")go({v:"topic",t:b.dataset.t,tab:"rule"});
+  else if(a==="tab"){V.tab=b.dataset.k;renderTopic()}
+  else if(a==="th")runTh(V.t);
+  else if(a==="pr")runPr(V.t,b.dataset.l);
+  else if(a==="mix")runMix();
+  else if(a==="check")check();
+  else if(a==="opt"){const S=V.S;if(S.done)return;const t=S.cur.t,o=(t.k==="cmp"?["<","=",">"]:t.opts)[+b.dataset.i];S.pick=o;judge(o===t.a,t.a)}
+  else if(a==="next")next();
+  else if(a==="leave")go(V.S?V.S.back:V.last?V.last.back:{v:"home"});
+  else if(a==="again"){const S=V.last,k=S.key;if(k==="mix")runMix();else{const [t,m]=k.split(":");if(m==="th")runTh(t);else runPr(t,m)}}
+});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||V.v!=="run")return;const S=V.S;
+  if(e.target&&e.target.id==="inp"&&!S.done){e.preventDefault();check()}});
+window.addEventListener("pageshow",render);
+render();
+/* tesztekhez */
+window.__mt={fmt,parseIn,disp,gen,genL1,genL2,genCompound,genCmp,TH,T};
+}
+</script>
+</body>
+</html>
