@@ -63,6 +63,8 @@ a.item:hover{border-color:var(--btn)}
 const ITEMS=[
   {subj:"Angol",emo:"🔤",title:"Rendhagyó igék",desc:"75 ige, 4 csomag",href:"angol/rendhagyo-igek/",
    prog:()=>{const s=read("rendhagyo-igek-v2");if(!s||!Array.isArray(s.W))return null;return [s.W.filter(w=>w&&w.m).length,s.W.length,"ige megy"]}},
+  {subj:"Angol",emo:"⏪",title:"Angol nyelvtan – múlt idők",desc:"Past Simple, Past Progressive, used to, could és még több",href:"angol/mult-idok/",
+   prog:()=>{const s=read("angolMultIdok1");if(!s||!s.best)return null;const k=["ps","ed","used","could","adv","er","pp","mix","irr"];return [k.filter(x=>s.best[x]!=null).length,k.length,"téma gyakorolva"]}},
   {subj:"Irodalom",emo:"🍎",title:"Mesés tanösvény",desc:"Népmese, műmese, mesetípusok, Fehérlófia",href:"irodalom/mesek/",
    prog:()=>{const s=read("meseTanosveny1");if(!s||!s.st)return null;return [Object.values(s.st).filter(x=>x&&x.stars>0).length,8,"aranyalma"]}},
   {subj:"Matek",emo:"📏",title:"Mértékegység-átváltás",desc:"Tömeg, hosszúság, terület, űrtartalom",href:"matek/mertekegysegek/",

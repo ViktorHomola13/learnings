@@ -4,7 +4,7 @@ Gyakorló oldalak böngészőben, belépés nélkül. A kezdőoldal a gyökér `
 
 | Tárgy | Mappa |
 |---|---|
-| Angol | `angol/rendhagyo-igek/` |
+| Angol | `angol/rendhagyo-igek/`, `angol/mult-idok/` |
 | Irodalom | `irodalom/mesek/` |
 | Matek | `matek/mertekegysegek/` |
 | Töri | `tori/ancient-times/` |
