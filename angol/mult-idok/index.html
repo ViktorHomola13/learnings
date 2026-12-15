@@ -281,9 +281,10 @@ ul.rules{padding-left:20px}ul.rules li{margin:4px 0}
 
 <section class="view" id="v-teszt"><div class="wrap">
 <h2 style="margin-top:22px">Nagy teszt</h2>
-<p class="lead">20 véletlenszerű feladat az összes témából – mint egy dolgozat. A végén kapsz egy becsült jegyet és a hibáid listáját.</p>
-<button class="go" id="testGo">Teszt indítása →</button>
-<p id="testBest" style="color:var(--mute)"></p>
+<p class="lead">Dolgozat előtt írd meg a próbadolgozatokat! Mindegyikben 20 feladat van az összes témából. A végén kapsz egy becsült jegyet, a hibáid listáját és azt, hogy mire figyelj.</p>
+<div class="list" id="ptlist"></div>
+<div class="row" style="margin-top:10px"><div><b>Véletlen nagy teszt</b><small>20 feladat a gyakorló feladatokból, mindig más</small></div><span class="pct" id="testBest"></span><button class="go" id="testGo" style="margin:0">Indít</button></div>
+<div id="weak"></div>
 </div></section>
 
 <style>
@@ -309,6 +310,14 @@ ul.rules{padding-left:20px}ul.rules li{margin:4px 0}
 .act{margin-top:16px;display:flex;gap:10px}
 .act button{flex:1;border:0;border-radius:14px;background:var(--navy);color:var(--bg);font-weight:800;font-size:18px;padding:14px;min-height:52px}
 .res{text-align:center}.res .big{font-family:Fredoka;font-size:64px;color:var(--green);line-height:1}
+.sum{text-align:left;margin-top:20px;background:var(--yelBg);border-left:6px solid var(--yel);border-radius:14px;padding:14px 16px}
+.sum h3{margin:0 0 10px;font-size:21px}
+.sw{background:var(--bg);border-radius:12px;padding:10px 14px;margin:8px 0}
+.sw b{display:block;color:var(--navy);font-size:17px}
+.sw small{display:block;color:var(--red);font-weight:700;margin-bottom:4px}
+.sw.rep small{display:inline;color:var(--mute)}
+.ok2{margin:10px 0 0;color:var(--green)}
+#weak .sum{margin-top:22px}
 .miss{text-align:left;margin-top:18px}.miss div{background:var(--card);border-radius:12px;padding:10px 14px;margin:8px 0}
 </style>
 <section id="quiz"><div class="wrap">
@@ -442,6 +451,118 @@ const ADV={quiet:'quietly',careful:'carefully',nice:'nicely',easy:'easily',lazy:
 const ALL={};
 TOP.forEach(t=>t.items.forEach((it,i)=>{it.id=t.id+'-'+i;it.tn=t.n;ALL[it.id]=it}));
 IRR.forEach(([b,p,h],i)=>{const it=F(b+' ('+h+') → ___',p,'Rendhagyó ige: '+b.split(' ')[0]+' → '+p+'. Ezt meg kell tanulni, nem kap -ed-et.');it.id='irr-'+i;it.tn='Rendhagyó igék';ALL[it.id]=it});
+/* ===== Próbadolgozatok: 4 rögzített feladatsor, témánként jelölve ===== */
+const TN={irr:'Rendhagyó igék'};TOP.forEach(t=>{TN[t.id]=t.n;t.items.forEach(it=>it.tp=t.id)});
+Object.values(ALL).forEach(it=>{if(!it.tp)it.tp='irr'});
+const PT=[
+[['ps',F('Last weekend we ___ (visit) our grandparents.','visited','Szabályos ige: +ed. A last weekend lezárt múltat jelez.')],
+ ['ps',F('Tom ___ (study) for the test all evening.','studied','Mássalhangzó + y → ied: study → studied.')],
+ ['ps',F("I ___ (not go) to school yesterday because I was ill.","didn't go|did not go","Tagadás: didn't + alapalak. A did már múlt, ezért go marad.")],
+ ['ps',F('___ the children tired after the trip?','Were','A be igénél nincs did. the children = they → Were.')],
+ ['pp',F("At 7 o'clock this morning I ___ (have) breakfast.",'was having','Egy múltbeli időpontban folyamatban volt → was + having (a néma e elmarad).')],
+ ['pp',F('My friends ___ (not listen) to the teacher.',"weren't listening|were not listening","my friends = they → weren't + listening.")],
+ ['pp',M('What ___ you doing when I called?',['did','were','was'],1,'you → were. Az -ing előtt nem állhat did.')],
+ ['mix',F('I ___ (read) in bed when the lights ___ (go) out.','was reading;went','Háttér: was reading. Rövid, közbejövő esemény: went (rendhagyó).')],
+ ['mix',F('While we ___ (have) a picnic, it ___ (start) to rain.','were having;started','while + folyamat → were having. Az eső eleredése rövid esemény → started.')],
+ ['mix',F('She ___ (open) the door and ___ (walk) in.','opened;walked','Egymás utáni rövid események → mind Past Simple.')],
+ ['mix',M('___ the lesson, my phone rang.',['While','During'],1,'during + főnév (the lesson). A while után mondat jönne.')],
+ ['used',F('My grandpa ___ (smoke), but he stopped ten years ago.','used to smoke','Régi szokás, ami ma már nem igaz → used to + alapalak.')],
+ ['used',M('Did you ___ have long hair?',['used to','use to'],1,'Kérdésben a did után use to (d nélkül), mert a did már múlt.')],
+ ['could',F('My little sister ___ (not can) walk when she was one.',"couldn't|could not","Múltbeli képesség tagadva: couldn't.")],
+ ['could',M('Melyik a helyes kérdés?',['Did you could read at four?','Could you read at four?'],1,'A could mellé nem kell did: Could you read…?')],
+ ['adv',F('He is a slow walker. He walks ___.','slowly','Hogyan sétál? → határozószó: slow + ly.')],
+ ['adv',F('My sister is a good singer. She sings ___.','well','A good határozószója rendhagyó: well.')],
+ ['ed',M('Hogyan ejted az -ed végét? helped',['/t/','/d/','/ɪd/'],0,'A help p-re végződik (zöngétlen) → /t/.')],
+ ['er',F('sing → ___ (énekes)','singer','Egyszerűen +er: sing → singer.')],
+ ['irr',F('catch (elkap) → ___','caught','Rendhagyó ige: catch → caught.')]],
+[['ps',F('My parents ___ (move) to Budapest in 2015.','moved','-e végű ige → csak +d: move → moved.')],
+ ['ps',F('We ___ (plan) a party for Saturday.','planned','Rövid magánhangzó + egy mássalhangzó → duplázás: plan → planned.')],
+ ['ps',F('She ___ (not buy) anything at the market.',"didn't buy|did not buy","didn't + alapalak: didn't buy (nem didn't bought).")],
+ ['ps',F('Where ___ you ___ (find) your keys?','did;find','Kérdőszó + did + alany + alapalak: Where did you find…?')],
+ ['pp',F('It ___ (snow) when we woke up.','was snowing','Amikor felébredtünk, épp havazott → was snowing.')],
+ ['pp',F('Mark and Lucy ___ (sit) on the bench.','were sitting','Két ember → were. sit → sitting (duplázás).')],
+ ['pp',F('___ you ___ (sleep) at midnight?','Were;sleeping','Kérdés: Were + you + -ing.')],
+ ['mix',F('When I ___ (arrive), my friends ___ (dance).','arrived;were dancing','Az érkezés rövid esemény → arrived. A tánc már zajlott → were dancing.')],
+ ['mix',F('I ___ (cut) my finger while I ___ (make) a sandwich.','cut;was making','A vágás rövid esemény (a cut múltja is cut). Háttér: was making.')],
+ ['mix',F('The phone ___ (ring) while Dad ___ (take) a shower.','rang;was taking','while + folyamat → was taking. A csörgés rövid esemény → rang.')],
+ ['mix',M('Mit jelent? „When Mum came home, I cooked dinner.”',['Anya hazaért, aztán megfőztem a vacsorát.','Épp vacsorát főztem, amikor Anya hazaért.'],0,'Mindkettő Past Simple → egymás után történt. Az „épp főztem” angolul: I was cooking.')],
+ ['used',F("We ___ (not have) a car, but now we have two.","didn't use to have|did not use to have","Tagadás: didn't use to + alapalak.")],
+ ['used',M("There ___ be a cinema here, but now it's a supermarket.",['use to','used to'],1,'Állító mondatban: used to.')],
+ ['could',F('When I was seven, I ___ (can) play the piano.','could','Múltbeli képesség → could.')],
+ ['could',M('My grandma ___ use a computer now.',['can','could'],0,'now → jelen → can.')],
+ ['adv',F('Please write ___ (clear) on the board.','clearly','Hogyan írj? → clear + ly.')],
+ ['adv',M('The test was ___ for me.',['easy','easily'],0,'A was után melléknév áll (milyen volt?) → easy.')],
+ ['ed',M('Hogyan ejted az -ed végét? painted',['/t/','/d/','/ɪd/'],2,'A paint t-re végződik → /ɪd/, plusz szótag.')],
+ ['er',F('ride → ___ (lovas, motoros)','rider','-e végű szó → csak +r: ride → rider.')],
+ ['irr',F('think (gondol) → ___','thought','Rendhagyó ige: think → thought.')]],
+[['ps',F('I ___ (try) to call you three times!','tried','Mássalhangzó + y → ied: try → tried.')],
+ ['ps',F('They ___ (play) tennis last Sunday.','played','Magánhangzó + y → csak +ed: played.')],
+ ['ps',F('Kate ___ (write) a long letter to her friend.','wrote','Rendhagyó ige: write → wrote.')],
+ ['ps',F('___ your brother ___ (pass) the exam?','Did;pass','Kérdés: Did + alany + alapalak.')],
+ ['pp',F('The baby ___ (cry) all through the film.','was crying','the baby = it → was crying (az y marad).')],
+ ['pp',F('We ___ (not wait) for the bus. We ___ (walk) home.',"weren't waiting|were not waiting;were walking","we → weren't / were + -ing.")],
+ ['pp',M('I ___ TV when you phoned.',['watched','was watching'],1,'A tévézés már zajlott, amikor hívtál → was watching.')],
+ ['mix',F('While I ___ (wash) the dishes, I ___ (break) a glass.','was washing;broke','Háttér: was washing. A törés rövid esemény → broke.')],
+ ['mix',F('He ___ (ride) his bike when a dog ___ (run) into the road.','was riding;ran','Háttér: was riding (a néma e elmarad). Közbejött: ran.')],
+ ['mix',F('We ___ (get) up, ___ (have) breakfast and ___ (leave) for school.','got;had;left','Egymás utáni események → mind Past Simple.')],
+ ['mix',M('I met Anna ___ I was waiting for the bus.',['while','during'],0,'Mondat (I was waiting…) elé while kell.')],
+ ['used',F('___ you ___ (live) near the sea when you were young?','Did;use to live','Kérdés: Did + alany + use to + alapalak.')],
+ ['used',M('Melyik mondat helyes?',["I used to play with toy cars, but now I don't.",'I use to play with toy cars when I was small.'],0,'Múltbeli, már nem igaz szokás → used to (d-vel).')],
+ ['could',F('I looked everywhere, but I ___ (not can) see my dog.',"couldn't|could not","Múlt → couldn't.")],
+ ['could',M("She couldn't ___ the question.",['answer','answered'],0,"A couldn't után alapalak jön.")],
+ ['adv',F('Be quiet! The baby is sleeping. Speak ___ (quiet).','quietly','Hogyan beszélj? → quietly.')],
+ ['adv',F('Our team won ___ (easy).','easily','y → ily: easy → easily.')],
+ ['ed',M('Hogyan ejted az -ed végét? listened',['/t/','/d/','/ɪd/'],1,'A listen n-re végződik (zöngés) → /d/.')],
+ ['er',F('swim → ___ (úszó)','swimmer','Rövid magánhangzó + egy mássalhangzó → duplázás: swimmer.')],
+ ['irr',F('teach (tanít) → ___','taught','Rendhagyó ige: teach → taught.')]],
+[['ps',F('The film ___ (start) at 8 and ___ (finish) at 10.','started;finished','Szabályos igék: +ed.')],
+ ['ps',F('Ben ___ (drop) his phone in the water.','dropped','Duplázás: drop → dropped.')],
+ ['ps',F('I ___ (not hear) the alarm this morning.',"didn't hear|did not hear","didn't + alapalak: hear.")],
+ ['ps',M('Where ___ you yesterday afternoon?',['did','was','were'],2,'A be igénél nincs did. you → were.')],
+ ['pp',F("What ___ Tom ___ (do) at 5 o'clock yesterday?",'was;doing','Tom = he → was + doing. Itt nincs did!')],
+ ['pp',F('The sun ___ (shine) and the birds ___ (sing).','was shining;were singing','the sun = it → was; the birds = they → were. shine → shining.')],
+ ['pp',M('Melyik a helyes?',['They was playing chess.','They were playing chess.'],1,'they → were.')],
+ ['mix',F('I ___ (see) an accident while I ___ (drive) to work.','saw;was driving','while + folyamat → was driving. A baleset látása rövid esemény → saw.')],
+ ['mix',F('The children ___ (play) in the garden when it ___ (begin) to rain.','were playing;began','Háttér: were playing. Közbejött: began (rendhagyó).')],
+ ['mix',F('What ___ you ___ (do) when you ___ (hear) the news?','were;doing;heard','Mit csináltál épp (were doing), amikor meghallottad (heard)?')],
+ ['mix',M('Melyik a helyes?',['I was falling and hurt my knee.','I fell and hurt my knee.'],1,'Rövid, egymás utáni események → Past Simple: fell, hurt.')],
+ ['used',F('My mum ___ (be) a teacher, but now she works in a bank.','used to be','Régi állapot, ami már nem igaz → used to be.')],
+ ['used',F("I ___ (not like) maths, but now it's my favourite.","didn't use to like|did not use to like","didn't use to + alapalak.")],
+ ['could',M("A: ___ you ski last winter? B: No, I couldn't.",['Can','Could'],1,'last winter → múlt → Could.')],
+ ['could',F('Two years ago my brother ___ (can) only say a few words in English.','could','Múlt → could.')],
+ ['adv',F('He answered the question ___ (correct).','correctly','correct + ly = correctly.')],
+ ['adv',M('She runs very ___.',['fast','fastly'],0,'A fast határozószóként is fast. Fastly szó nincs.')],
+ ['ed',M('Hogyan ejted az -ed végét? danced',['/t/','/d/','/ɪd/'],0,'A dance sz-hangra végződik (zöngétlen) → /t/.')],
+ ['er',F('garden → ___ (kertész)','gardener','Egyszerűen +er: garden → gardener.')],
+ ['irr',F('leave (elindul, elhagy) → ___','left','Rendhagyó ige: leave → left.')]]
+];
+PT.forEach((set,s)=>set.forEach(([tp,it],i)=>{it.id='pt'+(s+1)+'-'+i;it.tp=tp;it.tn=TN[tp];ALL[it.id]=it}));
+/* ===== Mire figyelj? – témánkénti tippek ===== */
+const TIP={
+ ps:"did / didn't után az ige alapalakban marad (didn't go, Did you see?). -ed helyesírás: cry → cried, stop → stopped, enjoy → enjoyed. A be: I/he/she/it → was, we/you/they → were, és mellé nem kell did.",
+ pp:'was / were + ige-ing. Két ember = they → were. -ing helyesírás: running, making, lying, studying. Kérdésben nincs did: What were you doing?',
+ mix:'Ami épp zajlott (háttér) → was/were + -ing. Ami közbejött vagy egymás után történt → Past Simple. while + folyamat, when + rövid esemény, during + főnév.',
+ used:"Régi, ma már nem igaz szokás: used to + alapalak. Tagadásban és kérdésben d nélkül: didn't use to, Did … use to?",
+ could:'A can múltja could / couldn’t, utána alapalak. Nincs mellette did. Ha a mondat a jelenről szól (now), akkor can.',
+ adv:'Hogyan? → -ly (quietly, carefully, easily, terribly). Rendhagyók: good → well, fast, hard, early, late nem változik. hardly = alig!',
+ ed:'/ɪd/ csak t vagy d után (wanted, needed). Zöngétlen hang után (p, k, f, s, sh, ch) /t/: worked, laughed. Minden más után /d/.',
+ er:'-e végű szónál csak +r (writer, driver). Rövid magánhangzó + egy mássalhangzó → duplázás (winner, runner, swimmer).',
+ irr:'A rendhagyó igék múlt alakját fejből kell tudni (bought, caught, thought, taught, left…). Nézd át a Rendhagyó igék fület!'};
+function track(tp,good,hints){S.hist=S.hist||{};S.hints=S.hints||[];const h=S.hist[tp]=S.hist[tp]||[];h.push(good?1:0);if(h.length>20)h.shift();
+ hints.forEach(x=>{if(x)S.hints.push(x)});if(S.hints.length>60)S.hints.splice(0,S.hints.length-60)}
+function weakInfo(){const H=S.hist||{},out=[];Object.keys(TN).forEach(tp=>{const h=H[tp]||[];if(h.length<3)return;const r=h.reduce((a,b)=>a+b,0)/h.length;out.push({tp,r,n:h.length})});return out}
+function summary(miss){const cnt={};(miss||[]).forEach(id=>{const tp=ALL[id].tp;cnt[tp]=(cnt[tp]||0)+1});
+ const info=weakInfo(),rate={};info.forEach(x=>rate[x.tp]=x.r);
+ const weak=Object.keys(TN).filter(tp=>cnt[tp]||(rate[tp]!=null&&rate[tp]<.75));
+ weak.sort((a,b)=>(cnt[b]||0)-(cnt[a]||0)||(rate[a]??1)-(rate[b]??1));
+ const hc={};(S.hints||[]).forEach(x=>hc[x]=(hc[x]||0)+1);const rep=Object.entries(hc).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const good=info.filter(x=>x.r>=.9&&!cnt[x.tp]).map(x=>TN[x.tp]);
+ let h='<div class="sum"><h3>Mire figyelj a dolgozatban?</h3>';
+ if(!weak.length&&!rep.length)h+='<p>Most nincs gyenge pontod. Így tovább!</p>';
+ weak.forEach(tp=>{h+='<div class="sw"><b>'+esc(TN[tp])+'</b><small>'+[cnt[tp]?'ebben a sorban '+cnt[tp]+' hiba':'',rate[tp]!=null?'eddig '+Math.round(rate[tp]*100)+'%-ban jó':''].filter(Boolean).join(' · ')+'</small>'+esc(TIP[tp])+'</div>'});
+ if(rep.length)h+='<div class="sw rep"><b>Visszatérő hibáid</b>'+rep.map(([x,n])=>'<div>• '+esc(x)+' <small>('+n+'×)</small></div>').join('')+'</div>';
+ if(good.length)h+='<p class="ok2"><b>Ezek már jól mennek:</b> '+good.map(esc).join(', ')+'</p>';
+ return h+'</div>'}
 
 const KEY='angolMultIdok1';
 let S={best:{},wrong:[],stars:0};
@@ -491,7 +612,12 @@ let Q=null;
 function route(){if(Q)return;const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'tanulas';
  views.forEach(x=>$('#v-'+x).classList.toggle('show',x===v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
- if(v==='gyakorlas')renderList();if(v==='teszt')$('#testBest').textContent=S.best.test!=null?'Eddigi legjobb: '+S.best.test+'%':'';}
+ if(v==='gyakorlas')renderList();if(v==='teszt')renderTest();}
+function renderTest(){$('#testBest').textContent=S.best.test!=null?S.best.test+'%':'';
+ $('#ptlist').innerHTML=PT.map((s,i)=>'<div class="row"><div><b>'+(i+1)+'. próbadolgozat</b><small>20 feladat · minden téma</small></div><span class="pct">'+(S.best['pt'+(i+1)]!=null?S.best['pt'+(i+1)]+'%':'')+'</span><button data-pt="'+(i+1)+'">Indít</button></div>').join('');
+ const any=Object.values(S.hist||{}).some(h=>h.length);
+ $('#weak').innerHTML=any?summary([]).replace('Mire figyelj a dolgozatban?','Mi nem megy még? – mire figyelj a dolgozatban'):'<p style="color:var(--mute)">Ha már írtál próbadolgozatot vagy gyakoroltál, itt látod majd, mi nem megy még, és mire figyelj a dolgozatban.</p>'}
+$('#ptlist').addEventListener('click',e=>{const b=e.target.closest('button[data-pt]');if(b){const n=b.dataset.pt;start(n+'. próbadolgozat',PT[n-1].map(([,it])=>it.id),'pt'+n)}});
 addEventListener('hashchange',route);
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{if(Q)closeQuiz()}));
 
@@ -541,16 +667,16 @@ $('#qBody').addEventListener('click',e=>{if(!Q)return;const b=e.target.closest('
 $('#qBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&Q&&Q.i<Q.ids.length){e.preventDefault();Q.done?next():check()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&Q&&Q.done&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT')next()});
 
-function check(k){const it=ALL[Q.ids[Q.i]];let good,parts=[];
+function check(k){const it=ALL[Q.ids[Q.i]];let good,parts=[],hints=[];
  if(it.o){good=k===it.c;document.querySelectorAll('.opts button').forEach((b,j)=>{b.disabled=true;if(j===it.c)b.classList.add('ok');else if(j===k)b.classList.add('no')});
   if(!good)parts.push('<div>A te válaszod: <b>'+esc(it.o[k])+'</b> → helyes: <b>'+esc(it.o[it.c])+'</b></div>')}
  else{good=true;document.querySelectorAll('#qBody input').forEach((inp,j)=>{const alts=it.a[j].split('|'),u=norm(inp.value),ok=alts.some(a=>norm(a)===u);inp.disabled=true;inp.classList.add(ok?'ok':'no');
-  if(!ok){good=false;const hint=diag(u,norm(alts[0]));parts.push('<div>'+(u?'A te válaszod: <b>'+esc(inp.value.trim())+'</b> → ':'')+'helyes: <b>'+esc(alts[0])+'</b></div>'+(hint?'<div class="hint">'+esc(hint)+'</div>':''))}})}
+  if(!ok){good=false;const hint=diag(u,norm(alts[0]));if(hint&&!/^(Majdnem|Nagyon közel|Ezt üresen)/.test(hint))hints.push(hint);parts.push('<div>'+(u?'A te válaszod: <b>'+esc(inp.value.trim())+'</b> → ':'')+'helyes: <b>'+esc(alts[0])+'</b></div>'+(hint?'<div class="hint">'+esc(hint)+'</div>':''))}})}
  const fb=$('#fb');fb.className='fb show '+(good?'ok':'no');
  fb.innerHTML=good?'<h3>Szuper, ez jó!</h3><div class="why">'+esc(it.ex)+'</div>':'<h3>Nem egészen…</h3>'+parts.join('')+'<div class="why"><b>Miért?</b> '+esc(it.ex)+'</div>';
  const id=it.id,w=S.wrong.indexOf(id);
  if(good){Q.ok++;S.stars++;if(w>-1&&Q.key!=='test')S.wrong.splice(w,1)}else{Q.miss.push(id);if(w<0)S.wrong.push(id)}
- save();Q.done=true;const qb=$('#qBtn');qb.style.visibility='';qb.textContent=Q.i+1<Q.ids.length?'Következő →':'Eredmény';qb.focus({preventScroll:true});head();
+ track(it.tp,good,hints);save();Q.done=true;const qb=$('#qBtn');qb.style.visibility='';qb.textContent=Q.i+1<Q.ids.length?'Következő →':'Eredmény';qb.focus({preventScroll:true});head();
  fb.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function next(){Q.i++;if(Q.i<Q.ids.length)show();else result()}
 function result(){const n=Q.ids.length,p=Math.round(Q.ok/n*100);$('#qBar').style.width='100%';
@@ -559,6 +685,7 @@ function result(){const n=Q.ids.length,p=Math.round(Q.ok/n*100);$('#qBar').style
  $('#qCount').textContent=Q.title+' · kész';
  $('#qBody').innerHTML='<div class="qcard res"><div class="big">'+p+'%</div><p><b>'+Q.ok+' / '+n+'</b> helyes'+(Q.key==='test'?' · becsült jegy: <b>'+g+'</b>':'')+'</p><p>'+msg+'</p>'+
  (Q.miss.length?'<div class="miss"><b>Ezeket nézd át:</b>'+Q.miss.map(id=>{const it=ALL[id];return '<div>'+esc(it.q)+'<br><b>'+esc(it.o?it.o[it.c]:it.a.map(a=>a.split('|')[0]).join(' … '))+'</b></div>'}).join('')+'</div>':'')+
+ (Q.key==='test'||/^pt/.test(Q.key||'')?summary(Q.miss):'')+
  '</div><div class="act">'+(Q.miss.length?'<button data-end="miss">Hibásak újra</button>':'')+'<button data-end="again">Újra</button><button data-end="back">Kész</button></div>'}
 function endAct(a){if(a==='back')return closeQuiz();const ids=a==='miss'?shuf(Q.miss):shuf(Q.ids);start(Q.title,ids,a==='miss'?null:Q.key)}
 $('#stars').textContent=S.stars+' ★';
