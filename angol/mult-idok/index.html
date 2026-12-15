@@ -654,9 +654,10 @@ function closeQuiz(){Q=null;$('#quiz').classList.remove('show');route()}
 $('#qBack').addEventListener('click',closeQuiz);
 function head(){$('#qCount').textContent=Q.title+' · '+Math.min(Q.i+1,Q.ids.length)+' / '+Q.ids.length;$('#qScore').textContent=Q.ok+' ✓';$('#qBar').style.width=(Q.i/Q.ids.length*100)+'%';$('#stars').textContent=S.stars+' ★'}
 function show(){head();Q.done=false;const it=ALL[Q.ids[Q.i]];
- let h='<div class="qcard"><div class="qtag">'+esc(it.tn)+'</div><div class="qtext">';
+ const exam=Q.key==='test'||/^pt/.test(Q.key||'');
+ let h='<div class="qcard">'+(exam?'':'<div class="qtag">'+esc(it.tn)+'</div>')+'<div class="qtext">';
  if(it.o){h+=esc(it.q)+'</div><div class="opts">'+it.o.map((o,k)=>'<button data-k="'+k+'">'+esc(o)+'</button>').join('')+'</div>'}
- else{let n=0;h+=esc(it.q).split('___').map((p,k)=>k?'<input data-b="'+(n++)+'" size="'+Math.max(6,it.a[k-1].split('|')[0].length+2)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="válasz">'+p:p).join('')+'</div>'}
+ else{let n=0;h+=esc(it.q).split('___').map((p,k)=>k?'<input data-b="'+(n++)+'" size="'+(exam?14:Math.max(6,it.a[k-1].split('|')[0].length+2))+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="válasz">'+p:p).join('')+'</div>'}
  h+='<div class="fb" id="fb"></div></div><div class="act"><button id="qBtn">'+(it.o?'Válassz egyet':'Ellenőrzés')+'</button></div>';
  $('#qBody').innerHTML=h;
  const inp=$('#qBody input');if(inp)inp.focus({preventScroll:true});
